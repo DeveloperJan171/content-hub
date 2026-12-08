@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand colours. Change them here and the whole app follows. */
+:root {
+  --cream: #fbf7ee; --card: #ffffff; --ink: #2b2a28; --muted: #77726a;
+  --line: #ebe4d5; --gold: #f6e7b8; --flame: #e4672b;
+}
+.dark {
+  --cream: #1a1917; --card: #242320; --ink: #f1ede4; --muted: #a39d91;
+  --line: #3a3732; --gold: #5a4d24; --flame: #f58549;
+}
+@theme inline {
+  --color-cream: var(--cream); --color-card: var(--card); --color-ink: var(--ink);
+  --color-muted: var(--muted); --color-line: var(--line); --color-gold: var(--gold);
+  --color-flame: var(--flame);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+}
+body { background: var(--cream); color: var(--ink); -webkit-font-smoothing: antialiased; }
+.field { width: 100%; border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card);
+         padding: 0.55rem 0.75rem; font-size: 1rem; }
+.btn { border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card);
+       padding: 0.5rem 0.9rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.btn-primary { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.btn:disabled { opacity: 0.5; cursor: default; }
