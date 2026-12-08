@@ -1,48 +1,9 @@
-// Side panels: a read-only look at a post or reel, and the "Add" form.
-// (Step 3 replaces the post preview with the full editor.)
+// Side panels for a reel and for the "Add" form.
 "use client";
 import { useState } from "react";
-import { FORMATS, Post, Reel, SLOTS, THEMES, niceDate } from "@/lib/types";
+import { FORMATS, Reel, SLOTS, THEMES, niceDate } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
-import { ApprovalBadge, SidePanel, StatusDot, ThemeTag } from "./ui";
-
-const Block = ({ label, children, gold = false }: { label: string; children: React.ReactNode; gold?: boolean }) => (
-  <section className={`rounded-2xl border border-line p-4 ${gold ? "bg-gold/50" : "bg-card"}`}>
-    <h3 className="mb-1 text-xs font-semibold text-muted">{label}</h3>{children}
-  </section>
-);
-
-export function PostPreview({ post, onClose }: { post: Post; onClose: () => void }) {
-  const captions = post.captions.filter((c) => c.body);
-  return (
-    <SidePanel title={`Post ${post.post_number}`} onClose={onClose}>
-      <p className="text-sm text-muted">{niceDate(post.post_date)} · {post.time_slot}{post.format && ` · ${post.format}`}</p>
-      <p className="text-xl font-semibold">{post.opening_line || "No opening line yet"}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        <ThemeTag theme={post.theme} />
-        <span className="flex items-center gap-1.5 text-xs"><StatusDot status={post.status} />{post.status}</span>
-        {!(post.status === "Posted" && post.approval === "Pending") && <ApprovalBadge approval={post.approval} />}
-      </div>
-      <Block label="Barbara's direction" gold>{post.direction || "No direction yet."}</Block>
-      <Block label="Call to action">{post.call_to_action || "None set."}<p className="text-sm text-muted">{post.pathway}</p></Block>
-      <Block label="Posting material">
-        {post.materials.length ? post.materials.map((m) => (
-          <a key={m.id} href={m.url ?? undefined} target="_blank" rel="noreferrer" className="block underline">{m.label || m.url}</a>
-        )) : <p className="text-muted">Nothing attached yet.</p>}
-      </Block>
-      {["Facebook", "Instagram", "LinkedIn", "Substack"].map((name) => {
-        const c = captions.find((x) => x.platform === name);
-        return c && (
-          <details key={name} className="rounded-2xl border border-line bg-card p-4">
-            <summary className="cursor-pointer font-medium">{name} caption</summary>
-            <p className="mt-3 whitespace-pre-wrap break-words text-sm">{c.body}</p>
-          </details>
-        );
-      })}
-      {!captions.length && <p className="text-sm text-muted">No captions written yet.</p>}
-    </SidePanel>
-  );
-}
+import { SidePanel } from "./ui";
 
 export function ReelPreview({ reel, onClose }: { reel: Reel; onClose: () => void }) {
   return (

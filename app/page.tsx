@@ -1,13 +1,14 @@
 // The main screen: loads the data and switches between Calendar and List.
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { Post, Reel, THEMES, THEME_STYLE, STATUSES, toKey } from "@/lib/types";
 import Calendar from "@/components/Calendar";
 import ListView from "@/components/ListView";
 import SignIn from "@/components/SignIn";
-import { AddPanel, PostPreview, ReelPreview } from "@/components/Panels";
+import PostEditor from "@/components/PostEditor";
+import { AddPanel, ReelPreview } from "@/components/Panels";
 import { Flame, StatusDot } from "@/components/ui";
 
 const Message = ({ children }: { children: React.ReactNode }) => (
@@ -40,13 +41,17 @@ function Hub() {
   const [adding, setAdding] = useState<string | null>(null);
   const canEdit = role === "admin";
 
+  const latestLoad = useRef(0);
+
   const load = useCallback(async () => {
+    const mine = ++latestLoad.current;
     const db = supabase!;
     const [r, p, v] = await Promise.all([
       db.rpc("my_role"),
-      db.from("posts").select("*, captions(platform, body), materials(id, label, url)"),
+      db.from("posts").select("*, captions(platform, body), materials(id, label, url, file_path, position)"),
       db.from("reels").select("*"),
     ]);
+    if (mine !== latestLoad.current) return; // a newer load is on its way
     if (r.error || p.error || v.error) return setError("We couldn't load your content. Check your connection and refresh.");
     setError("");
     setRole(r.data);
@@ -130,7 +135,7 @@ function Hub() {
         )}
       </main>
 
-      {post && <PostPreview post={post} onClose={() => setOpenPost(null)} />}
+      {post && <PostEditor key={post.id} post={post} canEdit={canEdit} onClose={() => setOpenPost(null)} onChanged={load} />}
       {reel && <ReelPreview reel={reel} onClose={() => setOpenReel(null)} />}
       {adding && <AddPanel date={adding} onClose={() => setAdding(null)} onSaved={load} />}
     </div>

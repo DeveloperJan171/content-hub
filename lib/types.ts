@@ -32,8 +32,9 @@ export type Post = {
   opening_line: string; direction: string; theme: string | null; format: string | null;
   call_to_action: string; pathway: string | null; approval: string;
   captions: { platform: string; body: string }[];
-  materials: { id: string; label: string; url: string | null }[];
+  materials: Material[];
 };
+export type Material = { id: string; label: string; url: string | null; file_path: string | null; position: number };
 export type Reel = {
   id: string; title: string; url: string | null; planned_date: string | null; length_seconds: number | null;
 };
