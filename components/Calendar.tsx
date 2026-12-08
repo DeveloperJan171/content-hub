@@ -14,7 +14,7 @@ type Props = {
 function Draggable({ id, disabled, children }: { id: string; disabled: boolean; children: React.ReactNode }) {
   const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({ id, disabled });
   return (
-    <div ref={setNodeRef} {...listeners} {...attributes}
+    <div ref={setNodeRef} {...(disabled ? {} : { ...listeners, ...attributes })}
       style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined}
       className={isDragging ? "relative z-20 opacity-90 shadow-lg" : ""}>
       {children}

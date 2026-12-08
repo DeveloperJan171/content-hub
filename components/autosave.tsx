@@ -42,7 +42,7 @@ export function AutoText({ value, onSave, multiline = true, onDraft, ...props }:
   const [draft, setDraft] = useState(value);
   const latest = useRef(value);   // what is in the box
   const saved = useRef(value);    // what we last sent to the database
-  const focused = useRef(false);
+  const sending = useRef(0);      // saves still on their way
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const saveRef = useRef(onSave);
   saveRef.current = onSave;
@@ -55,12 +55,15 @@ export function AutoText({ value, onSave, multiline = true, onDraft, ...props }:
     if (v === saved.current) return;
     const before = saved.current;
     saved.current = v;
-    if (!(await saveRef.current(v)) && saved.current === v) saved.current = before; // try again later
+    sending.current++;
+    const ok = await saveRef.current(v);
+    sending.current--;
+    if (!ok && saved.current === v) saved.current = before; // try again later
   }
 
   // Take in changes made elsewhere, but never overwrite something being typed.
   useEffect(() => {
-    if (!focused.current && latest.current === saved.current) { saved.current = value; show(value); }
+    if (sending.current === 0 && latest.current === saved.current) { saved.current = value; show(value); }
   }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => { flush(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,8 +71,7 @@ export function AutoText({ value, onSave, multiline = true, onDraft, ...props }:
   const shared = {
     ...props, value: draft,
     className: `field ${props.className ?? ""}`,
-    onFocus: () => { focused.current = true; },
-    onBlur: () => { focused.current = false; flush(); },
+    onBlur: () => { flush(); },
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       show(e.target.value);
       clearTimeout(timer.current);

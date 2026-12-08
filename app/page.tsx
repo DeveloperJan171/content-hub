@@ -2,34 +2,66 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
+import { CLIENT_EMAIL, adminDb, linkDb, supabase, setConnection } from "@/lib/supabase";
 import { Post, Reel, THEMES, THEME_STYLE, STATUSES, toKey } from "@/lib/types";
 import Calendar from "@/components/Calendar";
 import ListView from "@/components/ListView";
-import SignIn from "@/components/SignIn";
+import PasswordForm from "@/components/SignIn";
 import PostEditor from "@/components/PostEditor";
 import { AddPanel, ReelPreview } from "@/components/Panels";
-import { Flame, StatusDot } from "@/components/ui";
+import { Flame, SidePanel, StatusDot } from "@/components/ui";
 
 const Message = ({ children }: { children: React.ReactNode }) => (
   <main className="grid min-h-screen place-items-center p-6 text-center"><div className="max-w-md space-y-3">{children}</div></main>
 );
 
 export default function Home() {
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [admin, setAdmin] = useState<Session | null | undefined>(undefined);
+  const [link, setLink] = useState<Session | null | undefined>(undefined);
+  const [badLink, setBadLink] = useState(false);
 
   useEffect(() => {
-    if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    if (!adminDb || !linkDb) return;
+    const a = adminDb.auth.onAuthStateChange((_e, s) => setAdmin(s));
+
+    // A private link looks like  https://your-site/#key=...
+    // The part after # never leaves the browser except to sign in.
+    let unsubscribe = () => {};
+    (async () => {
+      const key = new URLSearchParams(window.location.hash.slice(1)).get("key");
+      if (key) {
+        const { error } = await linkDb.auth.signInWithPassword({ email: CLIENT_EMAIL, password: key });
+        if (error) { setBadLink(true); await linkDb.auth.signOut({ scope: "local" }); }
+      }
+      const l = linkDb.auth.onAuthStateChange((_e, s) => setLink(s));
+      unsubscribe = () => l.data.subscription.unsubscribe();
+    })();
+    return () => { a.data.subscription.unsubscribe(); unsubscribe(); };
   }, []);
 
-  if (!supabase) return <Message><p>Content Hub isn't connected to its database yet. Add the two Supabase values in Vercel, then redeploy.</p></Message>;
-  if (session === undefined) return <Message><p className="text-muted">Loading…</p></Message>;
-  return session ? <Hub key={session.user.id} /> : <SignIn />;
+  if (!adminDb) return <Message><p>Content Hub isn't connected to its database yet. Add the Supabase values in Vercel, then redeploy.</p></Message>;
+  if (admin === undefined || link === undefined) return <Message><p className="text-muted">Loading…</p></Message>;
+
+  const session = admin ?? link;
+  setConnection(admin ? adminDb : linkDb);
+  if (session) return <Hub key={session.user.id} editing={!!admin} />;
+
+  return (
+    <Message>
+      <Flame className="mx-auto h-10 w-10" />
+      <h1 className="text-xl font-semibold">Content Hub</h1>
+      <p className="text-muted">{badLink
+        ? "This link no longer works. Please ask for a new one."
+        : "Open the private link you were sent to see the calendar."}</p>
+      <details className="rounded-2xl border border-line bg-card p-4 text-left">
+        <summary className="cursor-pointer text-sm font-medium">I manage this calendar</summary>
+        <div className="mt-3"><PasswordForm /></div>
+      </details>
+    </Message>
+  );
 }
 
-function Hub() {
+function Hub({ editing }: { editing: boolean }) {
   const [role, setRole] = useState<string | null | undefined>(undefined);
   const [posts, setPosts] = useState<Post[]>([]);
   const [reels, setReels] = useState<Reel[]>([]);
@@ -40,6 +72,8 @@ function Hub() {
   const [openReel, setOpenReel] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
   const canEdit = role === "admin";
+  const [askPassword, setAskPassword] = useState(false);
+  const [live, setLive] = useState(false);
 
   const latestLoad = useRef(0);
 
@@ -59,11 +93,33 @@ function Hub() {
     setReels(v.data as Reel[]);
   }, []);
 
-  // Load now, and again whenever you come back to this tab. (Live updates arrive in step 4.)
+  // Live updates: when anyone changes something, reload within a moment.
   useEffect(() => {
+    const db = supabase!;
+    let timer: ReturnType<typeof setTimeout>;
+    let closed = false;
+    const soon = () => { clearTimeout(timer); timer = setTimeout(load, 400); };
+    const channel = db.channel("content-hub");
+    for (const table of ["posts", "captions", "materials", "comments", "reels", "reel_posts"]) {
+      channel.on("postgres_changes", { event: "*", schema: "public", table }, soon);
+    }
+    db.realtime.setAuth().then(() => {
+      if (closed) return;
+      channel.subscribe((status) => { setLive(status === "SUBSCRIBED"); if (status === "SUBSCRIBED") soon(); });
+    });
+
+    // Phones pause pages in the background, so also catch up on return.
+    const wake = () => document.visibilityState === "visible" && load();
     load();
     window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+      db.removeChannel(channel);
+      window.removeEventListener("focus", load);
+      document.removeEventListener("visibilitychange", wake);
+    };
   }, [load]);
 
   async function move(kind: "post" | "reel", id: string, date: string) {
@@ -81,12 +137,12 @@ function Hub() {
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
   }
 
-  const signOut = () => supabase!.auth.signOut();
+  const stopEditing = () => adminDb!.auth.signOut({ scope: "local" });
 
   if (role === undefined) return <Message><p className="text-muted">{error || "Loading your content…"}</p></Message>;
   if (role === null) return (
     <Message><p>You're signed in, but this account hasn't been given access yet. Run the "add me" step in the setup guide.</p>
-      <button className="btn" onClick={signOut}>Sign out</button></Message>
+      <button className="btn" onClick={() => supabase!.auth.signOut({ scope: "local" })}>Sign out</button></Message>
   );
 
   const post = posts.find((p) => p.id === openPost);
@@ -99,7 +155,8 @@ function Hub() {
       <header className="flex flex-wrap items-center gap-3">
         <Flame className="h-8 w-8" />
         <div className="mr-auto"><h1 className="text-lg font-semibold leading-tight">Content Hub</h1>
-          <p className="text-xs text-muted">Keys On Fire Publishing</p></div>
+          <p className="text-xs text-muted">Keys On Fire Publishing
+            {live && <span className="ml-2 text-emerald-600" title="Changes appear automatically">● Live</span>}</p></div>
         <nav className="flex rounded-xl border border-line bg-card p-1">
           {(["calendar", "list"] as const).map((v) => (
             <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
@@ -108,7 +165,12 @@ function Hub() {
         </nav>
         {canEdit && <button className="btn btn-primary" onClick={() => setAdding(today)}>+ Add</button>}
         <button className="btn" onClick={toggleTheme} aria-label="Switch light or dark">◐</button>
-        <button className="btn" onClick={signOut}>Sign out</button>
+        <button role="switch" aria-checked={editing} className="btn flex items-center gap-2"
+          onClick={() => (editing ? stopEditing() : setAskPassword(true))}>
+          Editing
+          <span className={`flex h-5 w-9 rounded-full p-0.5 ${editing ? "justify-end bg-flame" : "justify-start bg-line"}`}>
+            <span className="h-4 w-4 rounded-full bg-white shadow" /></span>
+        </button>
       </header>
 
       {error && <p role="alert" className="mt-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-900">{error}</p>}
@@ -137,6 +199,7 @@ function Hub() {
 
       {post && <PostEditor key={post.id} post={post} canEdit={canEdit} onClose={() => setOpenPost(null)} onChanged={load} />}
       {reel && <ReelPreview reel={reel} onClose={() => setOpenReel(null)} />}
+      {askPassword && <SidePanel title="Editing" onClose={() => setAskPassword(false)}><PasswordForm /></SidePanel>}
       {adding && <AddPanel date={adding} onClose={() => setAdding(null)} onSaved={load} />}
     </div>
   );
