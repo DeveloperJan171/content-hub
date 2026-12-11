@@ -32,7 +32,7 @@ function Day({ date, inMonth, isToday, isSelected, children, onClick }: {
         ${isOver ? "border-flame bg-gold/40" : isSelected ? "border-line bg-card max-sm:border-flame" : "border-line bg-card"} ${inMonth ? "" : "opacity-45"}`}>
       <div className="mb-1 flex items-center justify-between">
         <button aria-label={`Open ${niceDate(date)}`}
-          className={`grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${isToday ? "bg-flame text-white" : ""}`}>
+          className={`grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${isToday ? "bg-flame text-cream" : ""}`}>
           {Number(date.slice(8))}
         </button>
       </div>

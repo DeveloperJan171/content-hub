@@ -1,13 +1,54 @@
 // Small building blocks used on several screens.
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { STATUS_DOT, themeStyle } from "@/lib/types";
 
-export const Flame = ({ className = "h-6 w-6" }) => (
-  <svg viewBox="0 0 24 24" className={`text-flame ${className}`} fill="currentColor" aria-hidden>
-    <path d="M13 2c1 4-1 5.500-3 8-1.300 1.600-3 3.300-3 6a5.500 5.500 0 0 0 11 0c0-2-1-3.500-2-4.500 0 1.500-.700 2.500-1.700 3C15 10.500 16 5.500 13 2Z" />
+/** The Keys On Fire Publishing logo. */
+export const Logo = ({ size = 40 }: { size?: number }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={size > 56 ? "/logo.png" : "/logo-small.png"} width={size} height={size} alt="Keys On Fire Publishing"
+    className="shrink-0 rounded-full" />
+);
+
+const Sun = () => (
+  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+    <circle cx="12" cy="12" r="4" fill="currentColor" />
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400" />
   </svg>
 );
+const Moon = () => (
+  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
+    <path d="M21 14.500A9 9 0 0 1 9.500 3a9 9 0 1 0 11.500 11.500Z" />
+  </svg>
+);
+
+/** Sun / moon switch between light and dark. Remembers the choice on this device. */
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  const [ready, setReady] = useState(false); // no sliding animation on first load
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+    const t = setTimeout(() => setReady(true), 50);
+    return () => clearTimeout(t);
+  }, []);
+  function flip() {
+    const next = document.documentElement.classList.toggle("dark");
+    setDark(next);
+    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
+  }
+  return (
+    <button onClick={flip} role="switch" aria-checked={dark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="relative flex h-9 w-[4.25rem] shrink-0 items-center justify-between rounded-full border border-line bg-card px-2.5">
+      <span className={dark ? "text-muted" : "text-flame"}><Sun /></span>
+      <span className={dark ? "text-flame" : "text-muted"}><Moon /></span>
+      <span aria-hidden className={`pointer-events-none absolute top-0.5 grid h-7 w-7 place-items-center rounded-full bg-gold shadow ${ready ? "transition-all" : ""}
+        ${dark ? "left-[calc(100%-1.875rem)]" : "left-0.5"}`}>
+        <span className="text-flame">{dark ? <Moon /> : <Sun />}</span>
+      </span>
+    </button>
+  );
+}
 
 export const VideoIcon = ({ className = "h-3.5 w-3.5" }) => (
   <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="currentColor" aria-label="Reel">

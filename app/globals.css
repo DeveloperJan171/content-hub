@@ -1,14 +1,17 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand colours. Change them here and the whole app follows. */
+/* Brand colours, taken from the Keys On Fire logo. Change them here and the whole app follows.
+   Light mode: warm ivory with navy text and gold accents.
+   Dark mode: the logo's deep navy with gold accents. */
 :root {
-  --cream: #fbf7ee; --card: #ffffff; --ink: #2b2a28; --muted: #77726a;
-  --line: #ebe4d5; --gold: #f6e7b8; --flame: #e4672b;
+  --cream: #f8f4e9; --card: #ffffff; --ink: #0b1d4a; --muted: #5a6486;
+  --line: #e3d9bd; --gold: #f4e2a6; --flame: #9a6b12;
+  --navy: #051c52; --royal: #0a2a78; --gold-bright: #e0b040;
 }
 .dark {
-  --cream: #1a1917; --card: #242320; --ink: #f1ede4; --muted: #a39d91;
-  --line: #3a3732; --gold: #5a4d24; --flame: #f58549;
+  --cream: #040f33; --card: #0a1a4a; --ink: #f6ecc8; --muted: #9eaad4;
+  --line: #1c3274; --gold: #3d3410; --flame: #e6b84a;
 }
 @theme inline {
   --color-cream: var(--cream); --color-card: var(--card); --color-ink: var(--ink);
@@ -16,6 +19,10 @@
   --color-flame: var(--flame);
   --font-sans: "Inter Variable", system-ui, sans-serif;
 }
+/* A thin gold line across the top, echoing the ring around the logo. */
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 50;
+  background: linear-gradient(90deg, #c08820, #f8e078 50%, #c08820); }
+:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
 body { background: var(--cream); color: var(--ink); -webkit-font-smoothing: antialiased; }
 .field { width: 100%; border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card);
          padding: 0.55rem 0.75rem; font-size: 1rem; }
@@ -23,4 +30,5 @@ body { background: var(--cream); color: var(--ink); -webkit-font-smoothing: anti
        padding: 0.5rem 0.9rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
 .btn:hover { border-color: var(--muted); }
 .btn-primary { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.dark .btn-primary { background: var(--flame); border-color: var(--flame); color: #040f33; }
 .btn:disabled { opacity: 0.5; cursor: default; }

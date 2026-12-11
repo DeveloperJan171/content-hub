@@ -9,10 +9,13 @@ import ListView from "@/components/ListView";
 import PasswordForm from "@/components/SignIn";
 import PostEditor from "@/components/PostEditor";
 import { AddPanel, ReelPreview } from "@/components/Panels";
-import { Flame, SidePanel, StatusDot } from "@/components/ui";
+import { Logo, SidePanel, StatusDot, ThemeToggle } from "@/components/ui";
 
 const Message = ({ children }: { children: React.ReactNode }) => (
-  <main className="grid min-h-screen place-items-center p-6 text-center"><div className="max-w-md space-y-3">{children}</div></main>
+  <main className="grid min-h-screen place-items-center p-6 text-center">
+    <div className="fixed right-4 top-4"><ThemeToggle /></div>
+    <div className="flex max-w-md flex-col items-center space-y-3">{children}</div>
+  </main>
 );
 
 export default function Home() {
@@ -48,12 +51,12 @@ export default function Home() {
 
   return (
     <Message>
-      <Flame className="mx-auto h-10 w-10" />
+      <Logo size={120} />
       <h1 className="text-xl font-semibold">Content Hub</h1>
       <p className="text-muted">{badLink
         ? "This link no longer works. Please ask for a new one."
         : "Open the private link you were sent to see the calendar."}</p>
-      <details className="rounded-2xl border border-line bg-card p-4 text-left">
+      <details className="w-full rounded-2xl border border-line bg-card p-4 text-left">
         <summary className="cursor-pointer text-sm font-medium">I manage this calendar</summary>
         <div className="mt-3"><PasswordForm /></div>
       </details>
@@ -132,11 +135,6 @@ function Hub({ editing }: { editing: boolean }) {
     if (error || !data?.length) { await load(); setError("That move couldn't be saved, so it was put back."); }
   }
 
-  function toggleTheme() {
-    const dark = document.documentElement.classList.toggle("dark");
-    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
-  }
-
   const stopEditing = () => adminDb!.auth.signOut({ scope: "local" });
 
   if (role === undefined) return <Message><p className="text-muted">{error || "Loading your content…"}</p></Message>;
@@ -153,7 +151,7 @@ function Hub({ editing }: { editing: boolean }) {
   return (
     <div className="mx-auto max-w-7xl p-3 sm:p-6">
       <header className="flex flex-wrap items-center gap-3">
-        <Flame className="h-8 w-8" />
+        <Logo size={56} />
         <div className="mr-auto"><h1 className="text-lg font-semibold leading-tight">Content Hub</h1>
           <p className="text-xs text-muted">Keys On Fire Publishing
             {live && <span className="ml-2 text-emerald-600" title="Changes appear automatically">● Live</span>}</p></div>
@@ -164,7 +162,7 @@ function Hub({ editing }: { editing: boolean }) {
           ))}
         </nav>
         {canEdit && <button className="btn btn-primary" onClick={() => setAdding(today)}>+ Add</button>}
-        <button className="btn" onClick={toggleTheme} aria-label="Switch light or dark">◐</button>
+        <ThemeToggle />
         <button role="switch" aria-checked={editing} className="btn flex items-center gap-2"
           onClick={() => (editing ? stopEditing() : setAskPassword(true))}>
           Editing
