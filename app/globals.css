@@ -26,6 +26,13 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 3px; z-i
 body { background: var(--cream); color: var(--ink); -webkit-font-smoothing: antialiased; }
 .field { width: 100%; border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card);
          padding: 0.55rem 0.75rem; font-size: 1rem; }
+/* Dropdowns: our own arrow, with space on the right so it doesn't touch the edge. */
+select.field { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 2.75rem;
+  background-repeat: no-repeat; background-position: right 1rem center; background-size: 0.7rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.500 6 6.500 11 1.500' fill='none' stroke='%235a6486' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.dark select.field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.500 6 6.500 11 1.500' fill='none' stroke='%23e6b84a' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select.field:disabled { cursor: default; opacity: 0.75; }
 .btn { border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card);
        padding: 0.5rem 0.9rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
 .btn:hover { border-color: var(--muted); }

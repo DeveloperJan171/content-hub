@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { AutoText } from "./autosave";
+import PlatformIcon from "./PlatformIcon";
 
 const PLATFORMS = ["Facebook", "Instagram", "LinkedIn", "Substack"] as const;
 const LIMITS: Record<string, number> = { Instagram: 2200, LinkedIn: 3000 };
@@ -22,7 +23,7 @@ function Caption({ platform, body, onSave }: { platform: string; body: string; o
         placeholder={`Write the ${platform} caption here`} className="!text-[15px] leading-relaxed" />
       <div className="flex items-center justify-between gap-2">
         <p className={`text-xs ${limit && characters > limit ? "font-semibold text-rose-600" : "text-muted"}`}>
-          {characters.toLocaleString()}{limit ? ` / ${limit.toLocaleString()}` : ""} characters · {words} words
+          {platform} · {characters.toLocaleString()}{limit ? ` / ${limit.toLocaleString()}` : ""} characters · {words} words
         </p>
         <button className="btn" disabled={!text} onClick={async () => {
           setNote((await copy(text)) ? "Copied ✓" : "Select and copy by hand");
@@ -41,13 +42,19 @@ export default function Captions({ captions, onSave }: {
   return (
     <section className="rounded-2xl border border-line bg-card p-4">
       <h3 className="mb-2 text-sm font-semibold">Captions</h3>
-      <div role="tablist" className="mb-3 grid grid-cols-4 gap-1 rounded-xl border border-line p-1">
-        {PLATFORMS.map((p) => (
-          <button key={p} role="tab" aria-selected={tab === p} onClick={() => setTab(p)}
-            className={`rounded-lg py-1.5 text-xs font-medium sm:text-sm ${tab === p ? "bg-gold" : "text-muted"}`}>
-            {p}{captions.find((c) => c.platform === p)?.body ? " •" : ""}
-          </button>
-        ))}
+      <div role="tablist" className="mb-3 grid grid-cols-4 gap-1.5 rounded-2xl border border-line p-1.5">
+        {PLATFORMS.map((p) => {
+          const filled = !!captions.find((c) => c.platform === p)?.body;
+          return (
+            <button key={p} role="tab" aria-selected={tab === p} aria-label={p} title={p} onClick={() => setTab(p)}
+              className={`relative grid h-11 place-items-center rounded-xl transition-colors ${tab === p ? "bg-gold shadow-sm" : "opacity-70 hover:bg-gold/40 hover:opacity-100"}`}>
+              <span className="relative">
+                <PlatformIcon platform={p} size={26} />
+                {filled && <span title="Caption written" className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full border border-card bg-flame" />}
+              </span>
+            </button>
+          );
+        })}
       </div>
       {/* All four stay loaded so switching tabs never loses typing. */}
       {PLATFORMS.map((p) => (

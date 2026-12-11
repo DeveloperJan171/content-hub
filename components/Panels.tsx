@@ -1,21 +1,9 @@
-// Side panels for a reel and for the "Add" form.
+// The "Add" panel for a new post or reel.
 "use client";
 import { useState } from "react";
-import { FORMATS, Reel, SLOTS, THEMES, niceDate } from "@/lib/types";
+import { FORMATS, SLOTS, THEMES } from "@/lib/types";
 import { supabase } from "@/lib/supabase";
 import { SidePanel } from "./ui";
-
-export function ReelPreview({ reel, onClose }: { reel: Reel; onClose: () => void }) {
-  return (
-    <SidePanel title="Reel" onClose={onClose}>
-      <p className="text-xl font-semibold">{reel.title}</p>
-      {reel.planned_date && <p className="text-sm text-muted">Planned for {niceDate(reel.planned_date)}</p>}
-      {reel.url
-        ? <a className="underline" href={reel.url} target="_blank" rel="noreferrer">Watch or open the video</a>
-        : <p className="text-muted">No video link added yet.</p>}
-    </SidePanel>
-  );
-}
 
 export function AddPanel({ date, onClose, onSaved }: { date: string; onClose: () => void; onSaved: () => void }) {
   const [kind, setKind] = useState<"post" | "reel">("post");
@@ -63,7 +51,8 @@ export function AddPanel({ date, onClose, onSaved }: { date: string; onClose: ()
           </>
         ) : (
           <label className="block text-sm font-medium">Video link (optional)
-            <input type="url" className="field mt-1" placeholder="https://" value={form.url} onChange={set("url")} /></label>
+            <input type="url" className="field mt-1" placeholder="https://" value={form.url} onChange={set("url")} />
+            <span className="mt-1 block text-xs font-normal text-muted">Not uploaded yet? Leave this empty. You can add the link later by opening the reel.</span></label>
         )}
         {error && <p className="text-sm text-rose-600">{error}</p>}
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Saving…" : `Add ${kind}`}</button>

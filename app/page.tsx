@@ -8,7 +8,8 @@ import Calendar from "@/components/Calendar";
 import ListView from "@/components/ListView";
 import PasswordForm from "@/components/SignIn";
 import PostEditor from "@/components/PostEditor";
-import { AddPanel, ReelPreview } from "@/components/Panels";
+import { AddPanel } from "@/components/Panels";
+import ReelEditor from "@/components/ReelEditor";
 import { Logo, SidePanel, StatusDot, ThemeToggle } from "@/components/ui";
 
 const Message = ({ children }: { children: React.ReactNode }) => (
@@ -86,7 +87,7 @@ function Hub({ editing }: { editing: boolean }) {
     const [r, p, v] = await Promise.all([
       db.rpc("my_role"),
       db.from("posts").select("*, captions(platform, body), materials(id, label, url, file_path, position), comments(id, body, created_at, author:people(name))"),
-      db.from("reels").select("*"),
+      db.from("reels").select("*, reel_posts(post_id)"),
     ]);
     if (mine !== latestLoad.current) return; // a newer load is on its way
     if (r.error || p.error || v.error) return setError("We couldn't load your content. Check your connection and refresh.");
@@ -196,7 +197,7 @@ function Hub({ editing }: { editing: boolean }) {
       </main>
 
       {post && <PostEditor key={post.id} post={post} canEdit={canEdit} onClose={() => setOpenPost(null)} onChanged={load} />}
-      {reel && <ReelPreview reel={reel} onClose={() => setOpenReel(null)} />}
+      {reel && <ReelEditor key={reel.id} reel={reel} posts={posts} canEdit={canEdit} onClose={() => setOpenReel(null)} onChanged={load} />}
       {askPassword && <SidePanel title="Editing" onClose={() => setAskPassword(false)}><PasswordForm /></SidePanel>}
       {adding && <AddPanel date={adding} onClose={() => setAdding(null)} onSaved={load} />}
     </div>
