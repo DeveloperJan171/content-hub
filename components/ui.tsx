@@ -31,8 +31,8 @@ export const ApprovalBadge = ({ approval }: { approval: string }) => {
 };
 
 /** A panel that slides in from the right (full screen on phones). */
-export function SidePanel({ title, onClose, children, status }: {
-  title: string; onClose: () => void; children: React.ReactNode; status?: React.ReactNode;
+export function SidePanel({ title, onClose, children, status, footer }: {
+  title: string; onClose: () => void; children: React.ReactNode; status?: React.ReactNode; footer?: React.ReactNode;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -48,6 +48,7 @@ export function SidePanel({ title, onClose, children, status }: {
           <button className="btn" onClick={onClose}>Close</button>
         </header>
         <div className="space-y-4 p-5">{children}</div>
+        {footer && <div className="sticky bottom-0 border-t border-line bg-cream p-3">{footer}</div>}
       </aside>
     </div>
   );

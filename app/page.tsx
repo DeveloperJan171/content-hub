@@ -82,7 +82,7 @@ function Hub({ editing }: { editing: boolean }) {
     const db = supabase!;
     const [r, p, v] = await Promise.all([
       db.rpc("my_role"),
-      db.from("posts").select("*, captions(platform, body), materials(id, label, url, file_path, position)"),
+      db.from("posts").select("*, captions(platform, body), materials(id, label, url, file_path, position), comments(id, body, created_at, author:people(name))"),
       db.from("reels").select("*"),
     ]);
     if (mine !== latestLoad.current) return; // a newer load is on its way

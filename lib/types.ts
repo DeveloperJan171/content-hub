@@ -33,7 +33,9 @@ export type Post = {
   call_to_action: string; pathway: string | null; approval: string;
   captions: { platform: string; body: string }[];
   materials: Material[];
+  comments: Comment[];
 };
+export type Comment = { id: string; body: string; created_at: string; author: { name: string } | null };
 export type Material = { id: string; label: string; url: string | null; file_path: string | null; position: number };
 export type Reel = {
   id: string; title: string; url: string | null; planned_date: string | null; length_seconds: number | null;

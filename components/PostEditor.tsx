@@ -1,5 +1,4 @@
 // The post editor. Everything saves by itself.
-// (The Approve button and comments arrive in step 5.)
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -7,6 +6,7 @@ import { FORMATS, PATHWAYS, Post, SLOTS, STATUSES, THEMES } from "@/lib/types";
 import { AutoText, useSaver } from "./autosave";
 import Captions from "./Captions";
 import Materials from "./Materials";
+import { ApproveBar, Comments } from "./Review";
 import { ApprovalBadge, SidePanel } from "./ui";
 
 const CTAS = ["Comment your question", "Send me a message", "Share with someone", "Save this post", "Explore the Academy (link)", "None"];
@@ -51,7 +51,7 @@ export default function PostEditor({ post, canEdit, onClose, onChanged }: {
   const indicator = { idle: "", saving: "Saving…", saved: "Saved ✓", error: "Not saved. Check your connection." }[state];
 
   return (
-    <SidePanel title={`Post ${post.post_number}`} onClose={close}
+    <SidePanel title={`Post ${post.post_number}`} onClose={close} footer={<ApproveBar post={post} onChanged={onChanged} />}
       status={<span aria-live="polite" className={`text-sm ${state === "error" ? "text-rose-600" : "text-muted"}`}>{indicator}</span>}>
       <div className="flex items-end gap-3">
         <div className="flex-1">{Select({ column: "status", label: "Status", options: STATUSES })}</div>
@@ -93,6 +93,8 @@ export default function PostEditor({ post, canEdit, onClose, onChanged }: {
           </label>
         </div>
       </section>
+
+      <Comments post={post} canEdit={canEdit} onChanged={onChanged} />
 
       {canEdit && <button className="btn text-rose-600" onClick={remove}>Delete this post</button>}
     </SidePanel>
