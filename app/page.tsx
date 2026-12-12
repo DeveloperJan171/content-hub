@@ -87,7 +87,7 @@ function Hub({ editing }: { editing: boolean }) {
     const [r, p, v] = await Promise.all([
       db.rpc("my_role"),
       db.from("posts").select("*, captions(platform, body), materials(id, label, url, file_path, position), comments(id, body, created_at, author:people(name))"),
-      db.from("reels").select("*, reel_posts(post_id)"),
+      db.from("reels").select("*, reel_captions(platform, body), reel_comments(id, body, created_at, author:people(name))"),
     ]);
     if (mine !== latestLoad.current) return; // a newer load is on its way
     if (r.error || p.error || v.error) return setError("We couldn't load your content. Check your connection and refresh.");
@@ -104,7 +104,7 @@ function Hub({ editing }: { editing: boolean }) {
     let closed = false;
     const soon = () => { clearTimeout(timer); timer = setTimeout(load, 400); };
     const channel = db.channel("content-hub");
-    for (const table of ["posts", "captions", "materials", "comments", "reels", "reel_posts"]) {
+    for (const table of ["posts", "captions", "materials", "comments", "reels", "reel_captions", "reel_comments"]) {
       channel.on("postgres_changes", { event: "*", schema: "public", table }, soon);
     }
     db.realtime.setAuth().then(() => {
@@ -197,7 +197,7 @@ function Hub({ editing }: { editing: boolean }) {
       </main>
 
       {post && <PostEditor key={post.id} post={post} canEdit={canEdit} onClose={() => setOpenPost(null)} onChanged={load} />}
-      {reel && <ReelEditor key={reel.id} reel={reel} posts={posts} canEdit={canEdit} onClose={() => setOpenReel(null)} onChanged={load} />}
+      {reel && <ReelEditor key={reel.id} reel={reel} canEdit={canEdit} onClose={() => setOpenReel(null)} onChanged={load} />}
       {askPassword && <SidePanel title="Editing" onClose={() => setAskPassword(false)}><PasswordForm /></SidePanel>}
       {adding && <AddPanel date={adding} onClose={() => setAdding(null)} onSaved={load} />}
     </div>

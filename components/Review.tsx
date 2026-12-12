@@ -2,19 +2,23 @@
 "use client";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
-import type { Post } from "@/lib/types";
+import type { Comment } from "@/lib/types";
 
 /** Stays at the bottom of the panel so it is always within thumb reach on a phone. */
-export function ApproveBar({ post, onChanged }: { post: Post; onChanged: () => void }) {
+export function ApproveBar({ id, approval, kind = "post", onChanged }: {
+  id: string; approval: string; kind?: "post" | "reel"; onChanged: () => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const approved = post.approval === "Approved";
-  const changes = post.approval === "Changes requested";
+  const approved = approval === "Approved";
+  const changes = approval === "Changes requested";
 
   async function set(value: string) {
     setBusy(true); setError("");
     // The database records who did it and when.
-    const { error } = await supabase!.rpc("set_approval", { p_post: post.id, p_value: value });
+    const { error } = kind === "reel"
+      ? await supabase!.rpc("set_reel_approval", { p_reel: id, p_value: value })
+      : await supabase!.rpc("set_approval", { p_post: id, p_value: value });
     setBusy(false);
     if (error) return setError("That didn't save. Please try again.");
     onChanged();
@@ -28,7 +32,7 @@ export function ApproveBar({ post, onChanged }: { post: Post; onChanged: () => v
         <button disabled={busy || changes} onClick={() => set("Changes requested")}
           className="btn !py-3 !text-base">{changes ? "Changes requested" : "Request changes"}</button>
       </div>
-      {post.approval !== "Pending" && (
+      {approval !== "Pending" && (
         <button className="w-full text-xs text-muted underline" disabled={busy} onClick={() => set("Pending")}>
           Undo and set back to waiting</button>
       )}
@@ -41,17 +45,20 @@ export function ApproveBar({ post, onChanged }: { post: Post; onChanged: () => v
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 
-export function Comments({ post, canEdit, onChanged }: { post: Post; canEdit: boolean; onChanged: () => void }) {
+export function Comments({ id, comments, kind = "post", canEdit, onChanged }: {
+  id: string; comments: Comment[]; kind?: "post" | "reel"; canEdit: boolean; onChanged: () => void;
+}) {
+  const table = kind === "reel" ? "reel_comments" : "comments";
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const list = [...post.comments].sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const list = [...comments].sort((a, b) => a.created_at.localeCompare(b.created_at));
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     if (!text.trim()) return;
     setBusy(true); setError("");
-    const { error } = await supabase!.from("comments").insert({ post_id: post.id, body: text.trim() });
+    const { error } = await supabase!.from(table).insert(kind === "reel" ? { reel_id: id, body: text.trim() } : { post_id: id, body: text.trim() });
     setBusy(false);
     if (error) return setError("The comment wasn't sent. Your text is still here, so please try again.");
     setText(""); onChanged();
@@ -59,7 +66,7 @@ export function Comments({ post, canEdit, onChanged }: { post: Post; canEdit: bo
 
   async function remove(id: string) {
     if (!confirm("Delete this comment?")) return;
-    const { error } = await supabase!.from("comments").delete().eq("id", id);
+    const { error } = await supabase!.from(table).delete().eq("id", id);
     if (error) return setError("That couldn't be deleted.");
     onChanged();
   }
@@ -67,7 +74,7 @@ export function Comments({ post, canEdit, onChanged }: { post: Post; canEdit: bo
   return (
     <section className="space-y-3 rounded-2xl border border-line bg-card p-4">
       <h3 className="text-sm font-semibold">Comments</h3>
-      {list.length === 0 && <p className="text-sm text-muted">No comments yet. Questions and notes about this post go here.</p>}
+      {list.length === 0 && <p className="text-sm text-muted">No comments yet. Questions and notes about this {kind} go here.</p>}
       <ul className="space-y-3">
         {list.map((c) => (
           <li key={c.id} className="rounded-xl bg-cream p-3">

@@ -39,7 +39,9 @@ export type Comment = { id: string; body: string; created_at: string; author: { 
 export type Material = { id: string; label: string; url: string | null; file_path: string | null; position: number };
 export type Reel = {
   id: string; title: string; url: string | null; planned_date: string | null; length_seconds: number | null;
-  reel_posts: { post_id: string }[];
+  status: string; approval: string;
+  reel_captions: { platform: string; body: string }[];
+  reel_comments: Comment[];
 };
 
 /* Dates are handled as plain "YYYY-MM-DD" text so time zones can never shift a post. */
