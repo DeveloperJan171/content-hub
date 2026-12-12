@@ -43,12 +43,12 @@ export default function Captions({ captions, onSave, platforms = POST_PLATFORMS 
   return (
     <section className="rounded-2xl border border-line bg-card p-4">
       <h3 className="mb-2 text-sm font-semibold">Captions</h3>
-      <div role="tablist" className="mb-3 grid grid-cols-4 gap-1.5 rounded-2xl border border-line bg-cream p-1.5">
+      <div role="tablist" className="mb-3 grid grid-cols-4 gap-1.5 rounded-2xl border border-line bg-gold/50 p-1.5">
         {platforms.map((p) => {
           const filled = !!captions.find((c) => c.platform === p)?.body;
           return (
             <button key={p} role="tab" aria-selected={tab === p} aria-label={p} title={p} onClick={() => setTab(p)}
-              className={`relative grid h-11 place-items-center rounded-xl transition-colors ${tab === p ? "bg-card shadow-md ring-2 ring-[var(--royal)] dark:ring-[#5b7fe0]" : "opacity-70 hover:bg-card/60 hover:opacity-100"}`}>
+              className={`relative grid h-11 place-items-center rounded-xl transition-colors ${tab === p ? "bg-card ring-2 ring-[var(--primary)]" : "opacity-70 hover:bg-card/60 hover:opacity-100"}`}>
               <span className="relative">
                 <PlatformIcon platform={p} size={26} />
                 {filled && <span title="Caption written" className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full border border-card bg-flame" />}

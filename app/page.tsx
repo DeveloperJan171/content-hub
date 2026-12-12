@@ -159,7 +159,7 @@ function Hub({ editing }: { editing: boolean }) {
         <nav className="flex rounded-xl border border-line bg-card p-1">
           {(["calendar", "list"] as const).map((v) => (
             <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
-              className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${view === v ? "bg-gold" : "text-muted"}`}>{v}</button>
+              className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${view === v ? "bg-[var(--primary)] text-white" : "text-muted"}`}>{v}</button>
           ))}
         </nav>
         {canEdit && <button className="btn btn-primary" onClick={() => setAdding(today)}>+ Add</button>}

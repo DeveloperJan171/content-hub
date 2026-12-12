@@ -1,19 +1,21 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand colours, taken from the Keys On Fire logo. Change them here and the whole app follows.
-   Light mode: warm ivory with navy text and gold accents.
-   Dark mode: the logo's deep navy with gold accents. */
+/* Brand colours. Change them here and the whole app follows.
+   Light: pure white with navy text, bright blue for actions, gold as a small accent.
+   Dark: the royal blue, with the same blue for actions and gold accents. */
 :root {
-  --cream: #f6eedb; --card: #fffbf1; --ink: #12305e; --muted: #626d88;
-  --line: #dcc891; --gold: #f2e2b0; --flame: #8f6410;
-  --navy: #12305e; --royal: #0f2a56; --gold-bright: #d4af37;
-  --btn-from: #fffbef; --btn-to: #f2e5c2;
+  --cream: #ffffff; --card: #ffffff; --ink: #10244d; --muted: #5d6a88;
+  --line: #e3e8f2; --gold: #e7eeff; --flame: #a97a12;
+  --navy: #10244d; --gold-bright: #e0b040;
+  --btn-bg: #ffffff; --btn-hover: #f3f6fc;
+  --primary: #2457d6; --primary-hover: #1c47b3;
 }
 .dark {
   --cream: #0e2550; --card: #153a6e; --ink: #f6ecc8; --muted: #b0bddf;
-  --line: #34548a; --gold: #3a4d7c; --flame: #e8c561;
-  --btn-from: #fffbef; --btn-to: #f0e2bb;
+  --line: #34548a; --gold: #2a4f8f; --flame: #e8c561;
+  --btn-bg: #1c4580; --btn-hover: #24508e;
+  --primary: #3a74e8; --primary-hover: #5588ee;
 }
 @theme inline {
   --color-cream: var(--cream); --color-card: var(--card); --color-ink: var(--ink);
@@ -24,7 +26,7 @@
 /* A thin gold line across the top, echoing the ring around the logo. */
 body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 50;
   background: linear-gradient(90deg, #c08820, #f8e078 50%, #c08820); }
-:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 body { background: var(--cream); color: var(--ink); -webkit-font-smoothing: antialiased; }
 .field { width: 100%; border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card);
          padding: 0.55rem 0.75rem; font-size: 1rem; }
@@ -35,12 +37,11 @@ select.field { appearance: none; -webkit-appearance: none; cursor: pointer; padd
 .dark select.field {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.500 6 6.500 11 1.500' fill='none' stroke='%23e6b84a' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 select.field:disabled { cursor: default; opacity: 0.75; }
-/* Buttons look like the ones on the Keys On Fire website: warm parchment with a gold edge. */
-.btn { border-radius: 0.75rem; border: 1.5px solid #d9b45a; color: #12305e;
-       background: linear-gradient(180deg, var(--btn-from), var(--btn-to));
-       padding: 0.5rem 0.9rem; font-size: 0.875rem; font-weight: 600; cursor: pointer;
-       box-shadow: 0 1px 2px rgb(18 48 94 / 0.12); }
-.btn:hover { border-color: #b8902e; filter: brightness(1.03); }
-.btn-primary { background: linear-gradient(180deg, #1c4380, #12305e); color: #f7e7ae; border-color: #d4af37; }
-.dark .btn-primary { background: linear-gradient(180deg, #ecca64, #d4af37); color: #0e2550; border-color: #f1d77f; }
-.btn:disabled { opacity: 0.55; cursor: default; }
+/* Buttons: flat and simple. */
+.btn { border-radius: 0.75rem; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink);
+       padding: 0.5rem 0.9rem; font-size: 0.875rem; font-weight: 500; cursor: pointer;
+       transition: background-color .15s, border-color .15s; }
+.btn:hover { background: var(--btn-hover); border-color: var(--muted); }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn:disabled { opacity: 0.5; cursor: default; }

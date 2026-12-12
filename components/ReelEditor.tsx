@@ -7,6 +7,7 @@ import { Reel, STATUSES, niceDate } from "@/lib/types";
 import { AutoText, useSaver } from "./autosave";
 import Captions, { REEL_PLATFORMS } from "./Captions";
 import { ApproveBar, Comments } from "./Review";
+import PreviewModal, { driveId, previewFor } from "./Preview";
 import { ApprovalBadge, SidePanel, VideoIcon } from "./ui";
 
 const toClock = (s: number | null) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "");
@@ -25,6 +26,9 @@ export default function ReelEditor({ reel, canEdit, onClose, onChanged }: {
   const [lengthNote, setLengthNote] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState(reel.status); // shows your pick immediately
+  const [playing, setPlaying] = useState(false);
+  const source = previewFor(reel.url);
+  const drive = driveId(reel.url);
   useEffect(() => setStatus(reel.status), [reel.status]);
 
   const update = (column: string, value: string | number | null) =>
@@ -90,9 +94,24 @@ export default function ReelEditor({ reel, canEdit, onClose, onChanged }: {
             <p className="text-xs text-muted">You can leave this empty and add it later, once the reel is uploaded.</p>
           </>
         )}
+        {reel.url && source && (
+          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play ${reel.title}`}
+            className="group relative grid aspect-video w-full place-items-center overflow-hidden rounded-xl bg-[#0b1736]">
+            {drive && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`https://drive.google.com/thumbnail?id=${drive}&sz=w640`} alt="" referrerPolicy="no-referrer"
+                onError={(e) => { e.currentTarget.style.display = "none"; }} className="absolute inset-0 h-full w-full object-cover" />
+            )}
+            <span className="relative grid h-14 w-14 place-items-center rounded-full bg-white/90 text-[#10244d] transition-transform group-hover:scale-105">
+              <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden><path d="M8 5.500v13l11-6.500z" /></svg>
+            </span>
+            <span className="absolute bottom-2 left-3 text-xs font-medium text-white drop-shadow">Play reel</span>
+          </button>
+        )}
         {reel.url
-          ? <a href={reel.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 underline"><VideoIcon className="h-4 w-4" />Open the video</a>
+          ? <a href={reel.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 underline"><VideoIcon className="h-4 w-4" />Open in a new tab</a>
           : <p className="text-sm text-muted">No video link added yet.</p>}
+        {playing && source && <PreviewModal title={reel.title} source={source} openUrl={reel.url} onClose={() => setPlaying(false)} />}
       </section>
 
       <Captions captions={reel.reel_captions} platforms={REEL_PLATFORMS} onSave={caption} />

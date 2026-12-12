@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Material, Post } from "@/lib/types";
+import PreviewModal, { IMAGE_FILE, PreviewSource, VIDEO_FILE, driveId, previewFor } from "./Preview";
 
 const IMAGE = /\.(png|jpe?g|gif|webp)(\?|$)/i;
+const VIDEO_NAME = /\.(mp4|mov|m4v|webm)$/i;
 const MAX_MB = 50; // Supabase free plan limit per file
 
-function source(url: string) {
+function source_(url: string) {
   const host = (() => { try { return new URL(url).hostname; } catch { return ""; } })();
   if (host.endsWith("drive.google.com") || host.endsWith("docs.google.com")) return "Google Drive";
   if (host.endsWith("canva.com") || host.endsWith("canva.link")) return "Canva";
@@ -28,8 +30,17 @@ function Thumb({ src, icon }: { src: string | null; icon: string }) {
   );
 }
 
+const PlayIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-6 w-6 text-white drop-shadow" fill="currentColor" aria-hidden><path d="M8 5.500v13l11-6.500z" /></svg>
+);
+const ExpandIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+);
+
 function Item({ material, canEdit, onRemove }: { material: Material; canEdit: boolean; onRemove: () => void }) {
   const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   // Uploaded files are private, so ask for a temporary address to show them.
   useEffect(() => {
@@ -39,20 +50,39 @@ function Item({ material, canEdit, onRemove }: { material: Material; canEdit: bo
   }, [material.file_path]);
 
   const href = material.url ?? fileUrl;
-  const drive = material.url?.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/)?.[1];
+  const drive = driveId(material.url);
   const name = material.label || material.file_path || material.url || "";
   const isImage = IMAGE.test(material.file_path ?? material.url ?? "");
   const preview = drive ? `https://drive.google.com/thumbnail?id=${drive}&sz=w200` : isImage ? href : null;
   const icon = isImage || /\.(png|jpe?g)$/i.test(name) ? "🖼️" : /\.(mp4|mov|webm)$/i.test(name) ? "🎬" : material.file_path ? "📄" : "🔗";
 
+  // What can be shown in the pop-up (if anything).
+  const source: PreviewSource | null = material.file_path
+    ? (fileUrl ? (IMAGE_FILE.test(material.file_path) ? { kind: "image", src: fileUrl } : VIDEO_FILE.test(material.file_path) ? { kind: "video", src: fileUrl } : null) : null)
+    : previewFor(material.url);
+  const isVideo = source?.kind === "video" || VIDEO_NAME.test(name);
+  const title = material.label || "Posting material";
+
   return (
     <li className="flex items-center gap-3">
-      <Thumb src={preview} icon={icon} />
-      <a href={href ?? undefined} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
-        <span className="block truncate font-medium underline">{material.label || "Open material"}</span>
-        <span className="text-xs text-muted">{material.url ? source(material.url) : "Uploaded file"}</span>
-      </a>
+      {source ? (
+        <button type="button" aria-label={`Preview ${title}`} onClick={() => setOpen(true)} className="group relative shrink-0 rounded-xl">
+          <Thumb src={preview} icon={icon} />
+          <span className={`absolute inset-0 grid place-items-center rounded-xl bg-black/35 transition-opacity ${isVideo ? "" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>
+            {isVideo ? <PlayIcon /> : <ExpandIcon />}
+          </span>
+        </button>
+      ) : <Thumb src={preview} icon={icon} />}
+
+      <div className="min-w-0 flex-1">
+        {source
+          ? <button type="button" onClick={() => setOpen(true)} className="block max-w-full truncate text-left font-medium underline">{title}</button>
+          : <a href={href ?? undefined} target="_blank" rel="noreferrer" className="block truncate font-medium underline">{material.label || "Open material"}</a>}
+        <span className="text-xs text-muted">{material.url ? source_(material.url) : "Uploaded file"}{source ? " · Click to preview" : ""}</span>
+      </div>
+      {source && href && <a href={href} target="_blank" rel="noreferrer" className="shrink-0 text-xs text-muted underline">Open</a>}
       {canEdit && <button className="btn" onClick={onRemove}>Remove</button>}
+      {open && source && <PreviewModal title={title} source={source} openUrl={href} onClose={() => setOpen(false)} />}
     </li>
   );
 }
@@ -71,7 +101,7 @@ export default function Materials({ post, canEdit, onChanged }: { post: Post; ca
     const address = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
     setBusy("link"); setError("");
     const { error } = await supabase!.from("materials")
-      .insert({ post_id: post.id, url: address, label: label.trim() || source(address), position });
+      .insert({ post_id: post.id, url: address, label: label.trim() || source_(address), position });
     setBusy("");
     if (error) return setError("That link couldn't be added. Please check it and try again.");
     setUrl(""); setLabel(""); onChanged();
