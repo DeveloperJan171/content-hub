@@ -1,6 +1,7 @@
 // The main screen: loads the data and switches between Calendar and List.
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { CLIENT_EMAIL, adminDb, linkDb, supabase, setConnection } from "@/lib/supabase";
 import { Post, Reel, THEMES, THEME_STYLE, STATUSES, toKey } from "@/lib/types";
@@ -162,6 +163,7 @@ function Hub({ editing }: { editing: boolean }) {
               className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${view === v ? "bg-[var(--primary)] text-white" : "text-muted"}`}>{v}</button>
           ))}
         </nav>
+        <Link href="/performance" className="btn">Performance</Link>
         {canEdit && <button className="btn btn-primary" onClick={() => setAdding(today)}>+ Add</button>}
         <ThemeToggle />
         <button role="switch" aria-checked={editing} className="btn flex items-center gap-2"
