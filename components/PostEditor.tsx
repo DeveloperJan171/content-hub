@@ -73,7 +73,7 @@ export default function PostEditor({ post, canEdit, onClose, onChanged }: {
       </section>
 
       <Materials post={post} canEdit={canEdit} onChanged={onChanged} />
-      <Captions captions={post.captions} onSave={caption} />
+      <Captions captions={post.captions} onSave={caption} history={{ postId: post.id, onRestored: onChanged }} />
 
       <section className="rounded-2xl border border-line bg-card p-4">
         <h3 className="mb-3 text-sm font-semibold">Details</h3>

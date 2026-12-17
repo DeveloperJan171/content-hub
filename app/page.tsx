@@ -11,6 +11,10 @@ import PasswordForm from "@/components/SignIn";
 import PostEditor from "@/components/PostEditor";
 import { AddPanel } from "@/components/Panels";
 import ReelEditor from "@/components/ReelEditor";
+import Board, { StatusStrip } from "@/components/Board";
+import ActivityFeed from "@/components/ActivityFeed";
+import DataMenu from "@/components/DataMenu";
+import ImportPanel from "@/components/ImportPanel";
 import { Logo, SidePanel, StatusDot, ThemeToggle } from "@/components/ui";
 
 const Message = ({ children }: { children: React.ReactNode }) => (
@@ -71,7 +75,7 @@ function Hub({ editing }: { editing: boolean }) {
   const [posts, setPosts] = useState<Post[]>([]);
   const [reels, setReels] = useState<Reel[]>([]);
   const [error, setError] = useState("");
-  const [view, setView] = useState<"calendar" | "list">("calendar");
+  const [view, setView] = useState<"calendar" | "board" | "list">("calendar");
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [openPost, setOpenPost] = useState<string | null>(null);
   const [openReel, setOpenReel] = useState<string | null>(null);
@@ -79,6 +83,8 @@ function Hub({ editing }: { editing: boolean }) {
   const canEdit = role === "admin";
   const [askPassword, setAskPassword] = useState(false);
   const [live, setLive] = useState(false);
+  const [showActivity, setShowActivity] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const latestLoad = useRef(0);
 
@@ -137,6 +143,13 @@ function Hub({ editing }: { editing: boolean }) {
     if (error || !data?.length) { await load(); setError("That move couldn't be saved, so it was put back."); }
   }
 
+  async function setStatus(kind: "post" | "reel", id: string, status: string) {
+    if (kind === "post") setPosts((all) => all.map((p) => (p.id === id ? { ...p, status } : p)));
+    else setReels((all) => all.map((r) => (r.id === id ? { ...r, status } : r)));
+    const { data, error } = await supabase!.from(kind === "post" ? "posts" : "reels").update({ status }).eq("id", id).select("id");
+    if (error || !data?.length) { await load(); setError("That change couldn't be saved, so it was put back."); }
+  }
+
   const stopEditing = () => adminDb!.auth.signOut({ scope: "local" });
 
   if (role === undefined) return <Message><p className="text-muted">{error || "Loading your content…"}</p></Message>;
@@ -158,11 +171,13 @@ function Hub({ editing }: { editing: boolean }) {
           <p className="text-xs text-muted">Keys On Fire Publishing
             {live && <span className="ml-2 text-emerald-600" title="Changes appear automatically">● Live</span>}</p></div>
         <nav className="flex rounded-xl border border-line bg-card p-1">
-          {(["calendar", "list"] as const).map((v) => (
+          {(["calendar", "board", "list"] as const).map((v) => (
             <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
               className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${view === v ? "bg-[var(--primary)] text-white" : "text-muted"}`}>{v}</button>
           ))}
         </nav>
+        <button className="btn" onClick={() => setShowActivity(true)}>Activity</button>
+        <DataMenu posts={posts} reels={reels} canEdit={canEdit} onImport={() => setImporting(true)} />
         <Link href="/performance" className="btn">Performance</Link>
         {canEdit && <button className="btn btn-primary" onClick={() => setAdding(today)}>+ Add</button>}
         <ThemeToggle />
@@ -177,6 +192,7 @@ function Hub({ editing }: { editing: boolean }) {
       {error && <p role="alert" className="mt-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-900">{error}</p>}
 
       <main className="mt-6">
+        <StatusStrip posts={posts} reels={reels} />
         {view === "calendar" ? (
           <>
             <div className="mb-3 flex items-center gap-2">
@@ -193,6 +209,9 @@ function Hub({ editing }: { editing: boolean }) {
               <span>✓ Approved</span>
             </footer>
           </>
+        ) : view === "board" ? (
+          <Board posts={posts} reels={reels} canEdit={canEdit} onStatus={setStatus}
+            onOpenPost={(p) => setOpenPost(p.id)} onOpenReel={(r) => setOpenReel(r.id)} />
         ) : (
           <ListView posts={posts} reels={reels} onOpenPost={(p) => setOpenPost(p.id)} onOpenReel={(r) => setOpenReel(r.id)} />
         )}
@@ -200,6 +219,8 @@ function Hub({ editing }: { editing: boolean }) {
 
       {post && <PostEditor key={post.id} post={post} canEdit={canEdit} onClose={() => setOpenPost(null)} onChanged={load} />}
       {reel && <ReelEditor key={reel.id} reel={reel} canEdit={canEdit} onClose={() => setOpenReel(null)} onChanged={load} />}
+      {showActivity && <ActivityFeed onClose={() => setShowActivity(false)} onOpenPost={setOpenPost} onOpenReel={setOpenReel} />}
+      {importing && <ImportPanel posts={posts} onClose={() => setImporting(false)} onDone={load} />}
       {askPassword && <SidePanel title="Editing" onClose={() => setAskPassword(false)}><PasswordForm /></SidePanel>}
       {adding && <AddPanel date={adding} onClose={() => setAdding(null)} onSaved={load} />}
     </div>
