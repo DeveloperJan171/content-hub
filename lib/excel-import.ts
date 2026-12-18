@@ -6,7 +6,7 @@ export const PLATFORMS = ["Facebook", "Instagram", "LinkedIn", "Substack"] as co
 export type Platform = (typeof PLATFORMS)[number];
 
 export type ImportedPost = {
-  post_number: number;
+  post_number: number | null; // blank in the sheet = numbered automatically
   post_date: string; // YYYY-MM-DD
   time_slot: "Morning" | "Afternoon" | "Evening";
   status: string;
@@ -47,9 +47,7 @@ export async function readPlan(workbook: ExcelJS.Workbook): Promise<ImportedPost
   // Find columns by their heading, so reordering them in Excel is harmless.
   const column: Record<string, number> = {};
   sheet.getRow(1).eachCell((cell, i) => (column[text(cell.value).toLowerCase()] = i));
-  for (const needed of ["post #", "date"]) {
-    if (!column[needed]) throw new Error(`The spreadsheet needs a "${needed}" column.`);
-  }
+  if (!column["date"]) throw new Error(`The spreadsheet needs a "date" column.`);
 
   const posts: ImportedPost[] = [];
   sheet.eachRow((row, rowNumber) => {
@@ -57,9 +55,9 @@ export async function readPlan(workbook: ExcelJS.Workbook): Promise<ImportedPost
     const cell = (name: string) => (column[name] ? row.getCell(column[name]) : null);
     const get = (name: string) => text(cell(name)?.value ?? null);
 
-    const number = Number(get("post #"));
-    if (!number) return; // empty row
+    const number = Number(get("post #")) || null;
     const date = get("date");
+    if (!number && !date) return; // empty row
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       throw new Error(`Row ${rowNumber}: the date is missing or not a date.`);
     }

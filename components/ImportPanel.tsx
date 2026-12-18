@@ -13,7 +13,10 @@ export default function ImportPanel({ posts, onClose, onDone }: { posts: Post[];
   const [report, setReport] = useState<{ added: number; failed: string[] } | null>(null);
 
   const have = new Set(posts.map((p) => p.post_number));
-  const fresh = rows?.filter((r) => !have.has(r.post_number)) ?? [];
+  // A numbered post is skipped if that number exists. An unnumbered one is skipped if the same date, time and opening line exist.
+  const same = new Set(posts.map((p) => `${p.post_date}|${p.time_slot}|${p.opening_line}`));
+  const fresh = rows?.filter((r) => (r.post_number ? !have.has(r.post_number) : !same.has(`${r.post_date}|${r.time_slot}|${r.opening_line}`))) ?? [];
+  const autoNumbered = fresh.filter((r) => !r.post_number).length;
   const skipped = (rows?.length ?? 0) - fresh.length;
 
   async function read(file: File) {
@@ -23,7 +26,7 @@ export default function ImportPanel({ posts, onClose, onDone }: { posts: Post[];
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(await file.arrayBuffer());
       const plan = await readPlan(wb);
-      if (!plan.length) return setError("No posts were found in the first sheet. It needs a heading row with “Post #” and “Date”.");
+      if (!plan.length) return setError("No posts were found in the first sheet. It needs a heading row with a “Date” column.");
       setRows(plan);
     } catch (e) {
       const m = e instanceof Error ? e.message : "";
@@ -36,7 +39,7 @@ export default function ImportPanel({ posts, onClose, onDone }: { posts: Post[];
     const db = supabase!; const failed: string[] = []; let added = 0;
     for (const p of fresh) {
       const ins = await db.from("posts").insert({
-        post_number: p.post_number, post_date: p.post_date, time_slot: p.time_slot, status: p.status, opening_line: p.opening_line,
+        ...(p.post_number ? { post_number: p.post_number } : {}), post_date: p.post_date, time_slot: p.time_slot, status: p.status, opening_line: p.opening_line,
         direction: p.direction, theme: p.theme, format: p.format, call_to_action: p.call_to_action, pathway: p.pathway, approval: p.approval,
       }).select("id");
       const id = ins.data?.[0]?.id;
@@ -56,7 +59,7 @@ export default function ImportPanel({ posts, onClose, onDone }: { posts: Post[];
       {rows && !report && (
         <div className="space-y-3 rounded-xl border border-line p-3 text-sm">
           <p><b>{fresh.length}</b> new {fresh.length === 1 ? "post" : "posts"} will be added{skipped > 0 && <>, and <b>{skipped}</b> already in the Hub will be skipped</>}.</p>
-          {fresh.length > 0 && <p className="text-muted">Posts: {fresh.slice(0, 12).map((r) => r.post_number).join(", ")}{fresh.length > 12 && "…"}</p>}
+          {fresh.length > 0 && <p className="text-muted">{fresh.slice(0, 4).map((r) => `${r.post_date} ${r.time_slot}`).join(", ")}{fresh.length > 4 && "…"}{autoNumbered > 0 && ` · ${autoNumbered} will get the next free post numbers automatically`}</p>}
           <button className="btn btn-primary" disabled={busy || !fresh.length} onClick={run}>{busy ? "Adding…" : `Add ${fresh.length} ${fresh.length === 1 ? "post" : "posts"}`}</button>
         </div>
       )}
