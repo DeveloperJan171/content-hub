@@ -176,7 +176,7 @@ function Hub({ editing }: { editing: boolean }) {
               className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${view === v ? "bg-[var(--primary)] text-white" : "text-muted"}`}>{v}</button>
           ))}
         </nav>
-        <button className="btn" onClick={() => setShowActivity(true)}>Activity</button>
+        {canEdit && <button className="btn" onClick={() => setShowActivity(true)}>Activity</button>}
         <DataMenu posts={posts} reels={reels} canEdit={canEdit} onImport={() => setImporting(true)} />
         <Link href="/performance" className="btn">Performance</Link>
         {canEdit && <button className="btn btn-primary" onClick={() => setAdding(today)}>+ Add</button>}
@@ -219,7 +219,7 @@ function Hub({ editing }: { editing: boolean }) {
 
       {post && <PostEditor key={post.id} post={post} canEdit={canEdit} onClose={() => setOpenPost(null)} onChanged={load} />}
       {reel && <ReelEditor key={reel.id} reel={reel} canEdit={canEdit} onClose={() => setOpenReel(null)} onChanged={load} />}
-      {showActivity && <ActivityFeed onClose={() => setShowActivity(false)} onOpenPost={setOpenPost} onOpenReel={setOpenReel} />}
+      {showActivity && canEdit && <ActivityFeed onClose={() => setShowActivity(false)} onOpenPost={setOpenPost} onOpenReel={setOpenReel} />}
       {importing && <ImportPanel posts={posts} onClose={() => setImporting(false)} onDone={load} />}
       {askPassword && <SidePanel title="Editing" onClose={() => setAskPassword(false)}><PasswordForm /></SidePanel>}
       {adding && <AddPanel date={adding} onClose={() => setAdding(null)} onSaved={load} />}
