@@ -5,6 +5,7 @@ import { Area, Badge, BarChart, Card, Col, Empty, FormPanel, Grid2, NumBox, Pick
 import { SectionProps, orNull, readNumbers, txt } from "./form";
 import { CAMPAIGN_STATUSES, Campaign, DECISIONS, PLATFORMS, PLATFORM_COLOR, costs, downloadCsv, fmt, label, money, niceDate, parseNum, ratio, toCsv } from "@/lib/perf";
 import { deleteRow, saveRow } from "@/lib/perf-data";
+import AdsImport from "./AdsImport";
 
 const MONEY = [{ key: "budget", label: "Budget", decimals: true }, { key: "spend", label: "Spend", decimals: true }];
 const NUMS = [
@@ -28,6 +29,7 @@ export default function AdsSection({ data, canEdit, reload }: SectionProps) {
   const [open, setOpen] = useState<{ id: string | null; form: Form } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [importing, setImporting] = useState(false);
 
   const leadCount = (id: string) => data.leads.filter((l) => l.campaign_id === id).length;
   const completed = data.campaigns.filter((c) => c.status === "completed");
@@ -89,6 +91,7 @@ export default function AdsSection({ data, canEdit, reload }: SectionProps) {
         {mode === "all" && <select className="field !w-auto" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Any status</option>{CAMPAIGN_STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>}
         <span className="mr-auto" />
         <button className="btn" onClick={exportCsv} disabled={!data.campaigns.length}>Export CSV</button>
+        {canEdit && <button className="btn" onClick={() => setImporting(true)}>Import CSV</button>}
         {canEdit && <button className="btn btn-primary" onClick={() => { setError(""); setOpen({ id: null, form: blank() }); }}>+ Add campaign</button>}
       </div>
 
@@ -105,6 +108,8 @@ export default function AdsSection({ data, canEdit, reload }: SectionProps) {
           onOpen={(c) => { setError(""); setOpen({ id: c.id, form: fromRow(c) }); }}
           empty={<Empty>{mode === "compare" ? "No completed campaigns to compare yet." : data.campaigns.length ? "No campaigns match this filter." : "No campaigns entered yet."}</Empty>} />
       </Card>
+
+      {importing && <AdsImport existing={data.campaigns} onClose={() => setImporting(false)} onDone={reload} />}
 
       {open && f && (
         <FormPanel title={open.id ? "Edit campaign" : "Add campaign"} onClose={() => setOpen(null)} onSubmit={save}
