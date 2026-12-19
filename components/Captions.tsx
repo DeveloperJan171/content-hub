@@ -47,7 +47,7 @@ function History({ postId, platform, onRestored }: { postId: string; platform: s
   return (
     <div className="rounded-xl border border-line p-3 text-sm">
       <p className="mb-2 text-xs font-medium text-muted">Earlier versions of the {platform} caption</p>
-      {error && <p role="alert" className="text-rose-600">{error}</p>}
+      {error && <p role="alert" className="text-[var(--danger)]">{error}</p>}
       {!error && !versions && <p className="text-muted">Loading…</p>}
       {versions && !versions.length && <p className="text-muted">No earlier versions yet. They appear after the caption has been changed.</p>}
       <ul className="space-y-2">
@@ -76,7 +76,7 @@ function Caption({ platform, body, onSave, history }: { platform: string; body: 
       <AutoText aria-label={`${platform} caption`} value={body} onSave={onSave} onDraft={setText} rows={14}
         placeholder={`Write the ${platform} caption here`} className="!text-[15px] leading-relaxed" />
       <div className="flex items-center justify-between gap-2">
-        <p className={`text-xs ${limit && characters > limit ? "font-semibold text-rose-600" : "text-muted"}`}>
+        <p className={`text-xs ${limit && characters > limit ? "font-semibold text-[var(--danger)]" : "text-muted"}`}>
           {platform} · {characters.toLocaleString()}{limit ? ` / ${limit.toLocaleString()}` : ""} characters · {words} words
         </p>
         <div className="flex gap-2">

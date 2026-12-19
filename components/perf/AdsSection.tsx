@@ -46,7 +46,7 @@ export default function AdsSection({ data, canEdit, reload }: SectionProps) {
     { key: "inquiries", label: "Inquiries", cell: (c) => fmt(c.inquiries), sort: (c) => c.inquiries, right: true, mobile: "show" },
     { key: "qualified_leads", label: "Qualified leads", cell: (c) => fmt(c.qualified_leads), sort: (c) => c.qualified_leads, right: true, mobile: "show" },
     { key: "cpc", label: "Cost / conversation", cell: (c) => money(costs(c).perConversation), sort: (c) => costs(c).perConversation, right: true },
-    { key: "cpl", label: "Cost / lead", cell: (c) => <span className={lowest != null && c.status === "completed" && cpl(c) === lowest ? "font-semibold text-emerald-600" : ""}>{money(cpl(c))}</span>, sort: cpl, right: true, mobile: "show" },
+    { key: "cpl", label: "Cost / lead", cell: (c) => <span className={lowest != null && c.status === "completed" && cpl(c) === lowest ? "font-semibold text-[var(--st-posted)]" : ""}>{money(cpl(c))}</span>, sort: cpl, right: true, mobile: "show" },
     { key: "decision", label: "Decision", cell: (c) => (c.decision ? <Badge tone={DECISION_TONE[c.decision as keyof typeof DECISION_TONE]}>{label(c.decision)}</Badge> : <span className="text-muted">—</span>), sort: (c) => c.decision },
   ];
 
@@ -87,12 +87,14 @@ export default function AdsSection({ data, canEdit, reload }: SectionProps) {
     <div className="space-y-4">
       <p className="rounded-xl bg-gold/60 p-3 text-sm">Views and impressions show attention, not results. Judge a campaign by its inquiries, qualified leads and cost per lead, shown next to them below.</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented label="View" value={mode} onChange={setMode} options={[{ value: "all", label: "All campaigns" }, { value: "compare", label: "Compare completed" }]} />
-        {mode === "all" && <select className="field !w-auto" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Any status</option>{CAMPAIGN_STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>}
-        <span className="mr-auto" />
-        <button className="btn" onClick={exportCsv} disabled={!data.campaigns.length}>Export CSV</button>
-        {canEdit && <button className="btn" onClick={() => setImporting(true)}>Import CSV</button>}
-        {canEdit && <button className="btn btn-primary" onClick={() => { setError(""); setOpen({ id: null, form: blank() }); }}>+ Add campaign</button>}
+        <Segmented label="View" value={mode} onChange={setMode} className="w-full sm:w-auto" options={[{ value: "all", label: "All campaigns" }, { value: "compare", label: "Compare completed" }]} />
+        {mode === "all" && <select className="field min-w-0 flex-1 sm:!w-auto sm:flex-none" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Any status</option>{CAMPAIGN_STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}</select>}
+        <span className="mr-auto hidden sm:block" />
+        <div className="flex w-full gap-2 sm:w-auto [&>button]:flex-1 [&>button]:whitespace-nowrap [&>.btn-primary]:flex-none sm:[&>button]:flex-none">
+          {canEdit && <button className="btn" onClick={() => setImporting(true)}>Import CSV</button>}
+          <button className="btn" onClick={exportCsv} disabled={!data.campaigns.length}>Export CSV</button>
+          {canEdit && <button className="btn btn-primary" onClick={() => { setError(""); setOpen({ id: null, form: blank() }); }}>+ Add campaign</button>}
+        </div>
       </div>
 
       {mode === "compare" && (

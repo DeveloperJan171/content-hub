@@ -152,7 +152,7 @@ export default function Materials({ post, canEdit, onChanged }: { post: Post; ca
           </label>
         </>
       )}
-      {error && <p className="text-sm text-rose-600">{error}</p>}
+      {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
     </section>
   );
 }

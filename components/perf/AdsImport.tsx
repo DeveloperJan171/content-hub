@@ -1,7 +1,7 @@
 // Import ad campaigns from a CSV file. Adds new campaigns only. Existing ones are never changed.
 "use client";
 import { useState } from "react";
-import { SidePanel } from "@/components/ui";
+import { FilePick, SidePanel } from "@/components/ui";
 import { parseCsv } from "@/lib/csv-read";
 import { CAMPAIGN_STATUSES, Campaign, DECISIONS, PLATFORMS, label, money, parseNum } from "@/lib/perf";
 import { saveRow } from "@/lib/perf-data";
@@ -84,10 +84,10 @@ export default function AdsImport({ existing, onClose, onDone }: { existing: Cam
   return (
     <SidePanel title="Import campaigns from CSV" onClose={onClose}>
       <p className="text-sm">Choose a .csv file with one campaign per line. Only campaigns that aren't in the Hub yet are added. A campaign with the same name and start date is skipped, and existing ones are never changed.</p>
-      <input type="file" accept=".csv,text/csv" aria-label="CSV file" disabled={busy} onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} className="block w-full text-sm" />
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+      <FilePick accept=".csv,text/csv" label="CSV file" disabled={busy} onFile={read} hint="A .csv file, or drop it here" />
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
       {parsed && parsed.problems.length > 0 && (
-        <div role="alert" className="space-y-1 rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700">
+        <div role="alert" className="space-y-1 rounded-xl pill-bad p-3 text-sm">
           <p className="font-medium">Nothing was added. Please fix these in the file and choose it again:</p>
           <ul className="list-disc pl-5">{parsed.problems.slice(0, 8).map((p) => <li key={p}>{p}</li>)}</ul>
           {parsed.problems.length > 8 && <p>…and {parsed.problems.length - 8} more.</p>}

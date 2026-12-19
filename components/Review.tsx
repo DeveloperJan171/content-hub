@@ -37,7 +37,7 @@ export function ApproveBar({ id, approval, kind = "post", onChanged }: {
           Undo and set back to waiting</button>
       )}
       {changes && <p className="text-xs text-muted">Add a comment below so everyone knows what to change.</p>}
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
     </div>
   );
 }
@@ -89,7 +89,7 @@ export function Comments({ id, comments, kind = "post", canEdit, onChanged }: {
       <form onSubmit={send} className="space-y-2">
         <textarea className="field" rows={3} aria-label="Write a comment" placeholder="Write a comment"
           value={text} onChange={(e) => setText(e.target.value)} />
-        {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
         <button className="btn" disabled={busy || !text.trim()}>{busy ? "Sending…" : "Send comment"}</button>
       </form>
     </section>

@@ -28,7 +28,7 @@ export default function PasswordForm() {
         <input className="field mt-1" type="password" required autoFocus autoComplete="current-password"
           value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
-      {message && <p className="text-sm text-rose-600">{message}</p>}
+      {message && <p className="text-sm text-[var(--danger)]">{message}</p>}
       <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Checking…" : "Turn on editing"}</button>
     </form>
   );

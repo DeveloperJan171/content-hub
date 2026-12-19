@@ -54,7 +54,7 @@ export function AddPanel({ date, onClose, onSaved }: { date: string; onClose: ()
             <input type="url" className="field mt-1" placeholder="https://" value={form.url} onChange={set("url")} />
             <span className="mt-1 block text-xs font-normal text-muted">Not uploaded yet? Leave this empty. You can add the link later by opening the reel.</span></label>
         )}
-        {error && <p className="text-sm text-rose-600">{error}</p>}
+        {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Saving…" : `Add ${kind}`}</button>
       </form>
     </SidePanel>

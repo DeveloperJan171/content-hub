@@ -9,13 +9,15 @@ import {
 export function PeriodBar({ period, onChange }: { period: Period; onChange: (p: Period) => void }) {
   const type = period.type;
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Segmented<PeriodType> label="Reporting period" value={type} onChange={(t) => onChange(periodFor(t, period.start))}
+    <div className="space-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2 sm:space-y-0">
+      <Segmented<PeriodType> label="Reporting period" value={type} onChange={(t) => onChange(periodFor(t, period.start))} className="w-full sm:w-auto"
         options={[{ value: "week", label: "Weekly" }, { value: "month", label: "Monthly" }]} />
-      <button className="btn" aria-label={`Previous ${type}`} onClick={() => onChange(shiftPeriod(period, -1))}>‹</button>
-      <span className="min-w-[10rem] text-center text-sm font-semibold">{periodLabel(period)}</span>
-      <button className="btn" aria-label={`Next ${type}`} onClick={() => onChange(shiftPeriod(period, 1))}>›</button>
-      <button className="btn" onClick={() => onChange(periodFor(type, today()))}>This {type}</button>
+      <div className="flex items-center gap-2">
+        <button className="btn" aria-label={`Previous ${type}`} onClick={() => onChange(shiftPeriod(period, -1))}>‹</button>
+        <span className="min-w-0 flex-1 text-center text-sm font-semibold sm:min-w-[10rem] sm:flex-none">{periodLabel(period)}</span>
+        <button className="btn" aria-label={`Next ${type}`} onClick={() => onChange(shiftPeriod(period, 1))}>›</button>
+        <button className="btn whitespace-nowrap" onClick={() => onChange(periodFor(type, today()))}>This {type}</button>
+      </div>
     </div>
   );
 }
@@ -41,7 +43,7 @@ export default function Overview({ data, period }: { data: PerfData; period: Per
       {!anyData && (
         <Card><p className="text-sm">Nothing has been entered yet. Use the tabs above to add your first numbers. Anything left blank shows as “—”, which means “not entered”, never zero.</p></Card>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
         <StatCard label="Total followers and subscribers" value={fmt(totalFollowers)}
           sub={followers.length ? `${followers.length} of ${PLATFORMS.length} platforms have a total · as of ${periodLabel(period).split(" – ").pop()}` : "No follower totals entered yet"} />
         <StatCard label={`New followers this ${period.type}`} value={fmt(newF)}
@@ -50,7 +52,7 @@ export default function Overview({ data, period }: { data: PerfData; period: Per
           sub={leads.length ? `${leads.filter((l) => l.status === "converted").length} converted` : "No leads recorded in this period"} />
         <StatCard label="Active ad campaigns" value={active.length}
           sub={active.length ? active.map((c) => c.name).slice(0, 2).join(", ") + (active.length > 2 ? "…" : "") : "None running right now"} />
-        <StatCard className="sm:col-span-2" label="Best-performing content (most engagement)"
+        <StatCard className="col-span-2" label="Best-performing content (most engagement)"
           value={best ? <span className="text-xl">{best.title}</span> : <span className="text-base font-normal text-muted">No content results entered for this period</span>}
           sub={best && <span className="flex flex-wrap items-center gap-2"><Badge tone="blue">{best.platform}</Badge><span>{label(best.content_type)}</span><span>Engagement {fmt(best.engagement)}</span><span>Reach {fmt(best.reach)}</span></span>} />
       </div>

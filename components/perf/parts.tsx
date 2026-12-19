@@ -18,32 +18,26 @@ export const Card = ({ title, action, children, className = "" }: { title?: stri
 );
 
 export const StatCard = ({ label, value, sub, className = "" }: { label: string; value: ReactNode; sub?: ReactNode; className?: string }) => (
-  <div className={`rounded-2xl border border-line bg-card p-4 ${className}`}>
+  <div className={`rounded-2xl border border-line bg-card p-3 sm:p-4 ${className}`}>
     <p className="text-xs font-medium text-muted">{label}</p>
     <p className="mt-1 text-2xl font-semibold leading-tight">{value}</p>
     {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
   </div>
 );
 
-const TONES = {
-  gray: "bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-200",
-  green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200",
-  blue: "bg-blue-100 text-blue-800 dark:bg-blue-400/20 dark:text-blue-200",
-  amber: "bg-amber-100 text-amber-900 dark:bg-amber-400/20 dark:text-amber-200",
-  red: "bg-rose-100 text-rose-800 dark:bg-rose-400/20 dark:text-rose-200",
-};
+const TONES = { gray: "pill-gray", green: "pill-ok", blue: "pill-info", amber: "pill-warn", red: "pill-bad" };
 export const Badge = ({ tone = "gray", children }: { tone?: keyof typeof TONES; children: ReactNode }) => (
   <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${TONES[tone]}`}>{children}</span>
 );
 
-export function Segmented<T extends string>({ value, options, onChange, label }: {
-  value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string;
+export function Segmented<T extends string>({ value, options, onChange, label, className = "" }: {
+  value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string; className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-xl border border-line bg-card p-1">
+    <div role="group" aria-label={label} className={`flex rounded-xl border border-line bg-card p-1 ${className}`}>
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={`rounded-lg px-3 py-1 text-sm font-medium ${value === o.value ? "bg-[var(--primary)] text-white" : "text-muted"}`}>{o.label}</button>
+          className={`flex-1 rounded-lg px-3 py-1 text-sm font-medium sm:flex-none ${value === o.value ? "bg-[var(--primary)] text-white" : "text-muted"}`}>{o.label}</button>
       ))}
     </div>
   );
@@ -102,13 +96,13 @@ export function FormPanel({ title, onClose, onSubmit, onDelete, readOnly, busy, 
         : (
           <div className="flex gap-2">
             <button type="submit" form="perf-form" className="btn btn-primary flex-1" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-            {onDelete && <button type="button" className="btn text-rose-600" onClick={onDelete} disabled={busy}>Delete</button>}
+            {onDelete && <button type="button" className="btn text-[var(--danger)]" onClick={onDelete} disabled={busy}>Delete</button>}
           </div>
         )}>
       <form id="perf-form" onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="space-y-4">
         {readOnly && <p className="rounded-xl bg-gold/60 p-3 text-sm">You can look at this, but only the person who manages the Content Hub can change it.</p>}
         <fieldset disabled={readOnly || busy} className="min-w-0 space-y-4">{children}</fieldset>
-        {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
       </form>
     </SidePanel>
   );

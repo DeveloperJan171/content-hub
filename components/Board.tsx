@@ -2,7 +2,7 @@
 "use client";
 import { useState } from "react";
 import { DndContext, DragEndEvent, DragOverlay, DragStartEvent, MouseSensor, TouchSensor, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
-import { Post, Reel, STATUSES, bySlot, niceDate, themeStyle } from "@/lib/types";
+import { Post, Reel, STATUSES, STATUS_LINE, bySlot, niceDate, themeStyle } from "@/lib/types";
 import { ApprovalBadge, StatusDot, ThemeTag, VideoIcon } from "./ui";
 
 type Kind = "post" | "reel";
@@ -15,40 +15,59 @@ function Card({ id, disabled, children }: { id: string; disabled: boolean; child
   );
 }
 
-function Column({ status, children }: { status: string; children: React.ReactNode }) {
+function Column({ status, active, count, children }: { status: string; active: boolean; count: number; children: React.ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  // Below the widest screens only the chosen status is shown (pick it from the counts row above).
   return (
-    <section ref={setNodeRef} aria-label={status} className={`rounded-2xl border p-2 ${isOver ? "border-flame bg-gold/70" : "border-line bg-gold/40"}`}>{children}</section>
+    <section ref={setNodeRef} aria-label={status}
+      className={`${active ? "flex" : "hidden xl:flex"} flex-col rounded-2xl border border-t-4 ${STATUS_LINE[status]} p-2 xl:h-[calc(100dvh-19rem)] xl:min-h-[26rem]
+        ${isOver ? "border-[var(--primary)] bg-gold/80" : "border-line bg-gold/40"}`}>
+      <h3 className="flex items-center gap-2 px-2 pb-2 pt-1 text-sm font-semibold">
+        <StatusDot status={status} />{status}
+        <span className="ml-auto rounded-full bg-card px-2 py-0.5 text-xs font-semibold text-muted">{count}</span>
+      </h3>
+      {/* The scrollbar has its own reserved space, so it never sits on top of the cards. */}
+      <div className="thin-scroll min-h-0 flex-1 overflow-y-auto pr-1">{children}</div>
+    </section>
   );
 }
 
-/** The counts row shown above every view. */
-export function StatusStrip({ posts, reels }: { posts: Post[]; reels: Reel[] }) {
+/** The counts row shown above every view. On the Board (narrow screens) the four status tiles also switch the column. */
+export function StatusStrip({ posts, reels, active, onPick }: { posts: Post[]; reels: Reel[]; active?: string; onPick?: (s: string) => void }) {
   const all = [...posts, ...reels];
   const waiting = all.filter((x) => x.approval === "Pending" && x.status !== "Not Started").length;
   const changes = all.filter((x) => x.approval === "Changes requested").length;
+  const tile = "min-w-[8.25rem] shrink-0 snap-start rounded-xl border border-t-4 border-line bg-card px-3 py-2 text-left lg:min-w-0";
   return (
-    <ul className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Content status counts">
-      {STATUSES.map((s) => (
-        <li key={s} className="rounded-xl border border-line bg-card px-3 py-2">
-          <span className="flex items-center gap-1.5 text-xs text-muted"><StatusDot status={s} />{s}</span>
+    <ul className="no-bar mb-4 flex snap-x gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-6 lg:overflow-visible" aria-label="Content status counts">
+      {STATUSES.map((s) => {
+        const body = (<>
+          <span className="flex items-center gap-1.5 text-xs font-medium text-muted"><StatusDot status={s} />{s}</span>
           <span className="text-xl font-semibold">{all.filter((x) => x.status === s).length}</span>
-        </li>
-      ))}
-      <li className="rounded-xl border border-line bg-card px-3 py-2">
-        <span className="text-xs text-muted">Awaiting approval</span>
+        </>);
+        const cls = `${tile} ${STATUS_LINE[s]}`;
+        return (
+          <li key={s} className="contents">
+            {onPick ? (
+              <button className={`${cls} xl:pointer-events-none ${active === s ? "ring-2 ring-[var(--primary)] xl:ring-0" : ""}`} aria-pressed={active === s} onClick={() => onPick(s)}>{body}</button>
+            ) : <div className={cls}>{body}</div>}
+          </li>
+        );
+      })}
+      <li className={`${tile} border-t-[var(--st-progress)]`}>
+        <span className="text-xs font-medium text-muted">Awaiting approval</span>
         <span className="block text-xl font-semibold">{waiting}</span>
       </li>
-      <li className="rounded-xl border border-line bg-card px-3 py-2">
-        <span className="text-xs text-muted">Changes requested</span>
+      <li className={`${tile} border-t-[var(--danger)]`}>
+        <span className="text-xs font-medium text-muted">Changes requested</span>
         <span className="block text-xl font-semibold">{changes}</span>
       </li>
     </ul>
   );
 }
 
-export default function Board({ posts, reels, canEdit, onOpenPost, onOpenReel, onStatus }: {
-  posts: Post[]; reels: Reel[]; canEdit: boolean;
+export default function Board({ posts, reels, canEdit, active, onOpenPost, onOpenReel, onStatus }: {
+  posts: Post[]; reels: Reel[]; canEdit: boolean; active: string;
   onOpenPost: (p: Post) => void; onOpenReel: (r: Reel) => void;
   onStatus: (kind: Kind, id: string, status: string) => void;
 }) {
@@ -72,20 +91,17 @@ export default function Board({ posts, reels, canEdit, onOpenPost, onOpenReel, o
 
   return (
     <DndContext id="board" sensors={sensors} onDragStart={(e: DragStartEvent) => setDragging(String(e.active.id))} onDragCancel={() => setDragging(null)} onDragEnd={drop}>
-    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 xl:grid-cols-4">
       {STATUSES.map((status) => {
         const ps = posts.filter((p) => p.status === status).sort((a, b) => a.post_date.localeCompare(b.post_date) || bySlot(a, b));
         const rs = reels.filter((r) => r.status === status).sort((a, b) => (a.planned_date ?? "9").localeCompare(b.planned_date ?? "9"));
         return (
-          <Column key={status} status={status}>
-            <h3 className="flex items-center gap-2 px-2 py-1 text-sm font-semibold">
-              <StatusDot status={status} />{status}<span className="ml-auto text-xs font-normal text-muted">{ps.length + rs.length}</span>
-            </h3>
-            <div className="max-h-[70vh] space-y-2 overflow-y-auto p-1">
+          <Column key={status} status={status} active={status === active} count={ps.length + rs.length}>
+            <div className="grid gap-2 pb-1 md:grid-cols-2 xl:grid-cols-1">
               {ps.map((p) => (
                 <Card key={p.id} id={`post:${p.id}`} disabled={!canEdit}>
                   <button onClick={() => onOpenPost(p)} className="flex w-full text-left hover:bg-gold/30">
-                    <span className={`w-1.5 shrink-0 ${themeStyle(p.theme).bar}`} />
+                    <span className={`w-1.5 shrink-0 bar ${themeStyle(p.theme).family}`} />
                     <span className="block min-w-0 flex-1 p-3">
                       <span className="block text-xs text-muted">{niceDate(p.post_date)} · {p.time_slot} · Post {p.post_number}</span>
                       <span className="mt-1 block text-sm font-medium">{p.opening_line || "No opening line yet"}</span>
@@ -105,7 +121,7 @@ export default function Board({ posts, reels, canEdit, onOpenPost, onOpenReel, o
                   {canEdit && <MoveTo value={r.status} label={`Move reel ${r.title} to`} onChange={(s) => onStatus("reel", r.id, s)} />}
                 </Card>
               ))}
-              {!ps.length && !rs.length && <p className="p-3 text-center text-xs text-muted">Nothing here</p>}
+              {!ps.length && !rs.length && <p className="p-4 text-center text-sm text-muted md:col-span-2 xl:col-span-1">Nothing here yet</p>}
             </div>
           </Column>
         );
@@ -117,8 +133,8 @@ export default function Board({ posts, reels, canEdit, onOpenPost, onOpenReel, o
 }
 
 const MoveTo = ({ value, label, onChange }: { value: string; label: string; onChange: (s: string) => void }) => (
-  <label className="flex items-center gap-2 border-t border-line px-3 py-1.5 text-xs text-muted">Move to
-    <select aria-label={label} className="field !w-auto !py-1 text-ink" value={value} onChange={(e) => onChange(e.target.value)}>
+  <label className="flex items-center gap-2 whitespace-nowrap border-t border-line px-3 py-1.5 text-xs text-muted">Move to
+    <select aria-label={label} className="field !w-auto min-w-0 flex-1 !py-1 text-ink" value={value} onChange={(e) => onChange(e.target.value)}>
       {STATUSES.map((s) => <option key={s}>{s}</option>)}
     </select>
   </label>

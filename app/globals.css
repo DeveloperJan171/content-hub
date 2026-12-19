@@ -6,16 +6,23 @@
    Dark: the royal blue, with the same blue for actions and gold accents. */
 :root {
   --cream: #ffffff; --card: #ffffff; --ink: #10244d; --muted: #5d6a88;
-  --line: #e3e8f2; --gold: #e7eeff; --flame: #a97a12;
+  --gold: #e7eeff; --flame: #a97a12;
   --navy: #10244d; --gold-bright: #e0b040;
   --btn-bg: #ffffff; --btn-hover: #f3f6fc;
   --primary: #2457d6; --primary-hover: #1c47b3;
+  --line: #d3dcee; --scroll-thumb: #b7c4e0;
+  --today: #fff4d6;
+  /* Status colours: one meaning each, strong enough to read on white. */
+  --st-not-started: #7b88a6; --st-progress: #d48806; --st-scheduled: #2f7be8; --st-posted: #1a9b52;
 }
 .dark {
   --cream: #0e2550; --card: #153a6e; --ink: #f6ecc8; --muted: #b0bddf;
   --line: #34548a; --gold: #2a4f8f; --flame: #e8c561;
   --btn-bg: #1c4580; --btn-hover: #24508e;
   --primary: #3a74e8; --primary-hover: #5588ee;
+  --scroll-thumb: #4a6ba6;
+  --today: #2f4f86;
+  --st-not-started: #a9b6d6; --st-progress: #fbbf24; --st-scheduled: #64b5ff; --st-posted: #4ade80;
 }
 @theme inline {
   --color-cream: var(--cream); --color-card: var(--card); --color-ink: var(--ink);
@@ -45,3 +52,58 @@ select.field:disabled { cursor: default; opacity: 0.75; }
 .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
 .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- Colour families (themes). Each sets four variables that the chip, bar and legend classes use. ---------- */
+.tc-blue   { --c-bg:#d9e6ff; --c-fg:#0d2c7a; --c-bar:#2457d6; --c-bd:#a9c4fb; }
+.tc-violet { --c-bg:#e9defd; --c-fg:#42197f; --c-bar:#7c3aed; --c-bd:#c6aef8; }
+.tc-green  { --c-bg:#cdeedb; --c-fg:#0a4527; --c-bar:#168a4a; --c-bd:#94d6b0; }
+.tc-orange { --c-bg:#ffdfbb; --c-fg:#6f2a05; --c-bar:#e0620a; --c-bd:#f4b983; }
+.tc-pink   { --c-bg:#fad6e9; --c-fg:#74104a; --c-bar:#d1246f; --c-bd:#efa0c8; }
+.tc-gray   { --c-bg:#e3e8f2; --c-fg:#27324d; --c-bar:#7b88a6; --c-bd:#c3cce0; }
+.dark .tc-blue   { --c-bg:#274f9c; --c-fg:#e0ecff; --c-bar:#86b0ff; --c-bd:#4574c9; }
+.dark .tc-violet { --c-bg:#46398f; --c-fg:#ece5ff; --c-bar:#b49bff; --c-bd:#6a5cc6; }
+.dark .tc-green  { --c-bg:#17604a; --c-fg:#d6f8e6; --c-bar:#4ade80; --c-bd:#2f8a6c; }
+.dark .tc-orange { --c-bg:#6d4320; --c-fg:#ffe8cc; --c-bar:#ffa24a; --c-bd:#9c6532; }
+.dark .tc-pink   { --c-bg:#702a58; --c-fg:#ffdff0; --c-bar:#f77fbd; --c-bd:#a14c85; }
+.dark .tc-gray   { --c-bg:#2e4878; --c-fg:#e3e9f7; --c-bar:#a3b2d3; --c-bd:#4a699f; }
+/* A calendar chip / tag: tinted fill, readable text, strong coloured edge on the left. */
+.chip { background: var(--c-bg); color: var(--c-fg); border: 1px solid var(--c-bd); border-left: 4px solid var(--c-bar); }
+.tag  { background: var(--c-bg); color: var(--c-fg); border: 1px solid var(--c-bd); }
+.bar  { background: var(--c-bar); }
+
+/* Status dots */
+.st-not-started { background: var(--st-not-started); } .st-progress { background: var(--st-progress); }
+.st-scheduled { background: var(--st-scheduled); }     .st-posted { background: var(--st-posted); }
+.st-line-not-started { border-top-color: var(--st-not-started); } .st-line-progress { border-top-color: var(--st-progress); }
+.st-line-scheduled { border-top-color: var(--st-scheduled); }     .st-line-posted { border-top-color: var(--st-posted); }
+
+/* Small status pills (approval, badges) */
+.pill-ok   { background:#cdeedb; color:#0a4527; border:1px solid #94d6b0; }
+.pill-bad  { background:#fbd9dd; color:#7d1020; border:1px solid #f1a3ad; }
+.pill-wait { background:transparent; color:var(--muted); border:1px solid var(--line); }
+.pill-warn { background:#ffe9b8; color:#6a4300; border:1px solid #efc766; }
+.pill-info { background:#d9e6ff; color:#0d2c7a; border:1px solid #a9c4fb; }
+.pill-gray { background:#e3e8f2; color:#27324d; border:1px solid #c3cce0; }
+.dark .pill-ok   { background:#17604a; color:#d6f8e6; border-color:#2f8a6c; }
+.dark .pill-bad  { background:#7b2a3d; color:#ffe0e6; border-color:#a8485c; }
+.dark .pill-warn { background:#6d5116; color:#ffefc4; border-color:#a07f2c; }
+.dark .pill-info { background:#274f9c; color:#e0ecff; border-color:#4574c9; }
+.dark .pill-gray { background:#2e4878; color:#e3e9f7; border-color:#4a699f; }
+
+/* ---------- Calmer, themed scrollbars ---------- */
+.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; scrollbar-gutter: stable; }
+.thin-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+.thin-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+.no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+
+/* ---------- File pickers always look like buttons ---------- */
+input[type="file"]::file-selector-button { margin-right: .75rem; border-radius: .75rem; border: 1px solid var(--primary); background: var(--primary); color: #fff; padding: .5rem .9rem; font-weight: 500; cursor: pointer; }
+input[type="file"]::file-selector-button:hover { background: var(--primary-hover); }
+.dropzone { border: 2px dashed var(--line); border-radius: 1rem; background: color-mix(in srgb, var(--primary) 6%, transparent); transition: border-color .15s, background-color .15s; }
+.dropzone[data-over="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+
+/* Keeps the last items clear of the phone navigation bar */
+.safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + .25rem); }
+:root { --danger: #d1344a; }
+.dark { --danger: #ff8597; }

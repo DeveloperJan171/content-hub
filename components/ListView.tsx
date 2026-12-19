@@ -59,7 +59,7 @@ export default function ListView({ posts, reels, onOpenPost, onOpenReel }: {
             {shown.filter((p) => p.post_date === date).sort(bySlot).map((p) => (
               <button key={p.id} onClick={() => onOpenPost(p)}
                 className="flex w-full overflow-hidden rounded-2xl border border-line bg-card text-left hover:shadow-md">
-                <span className={`w-1.5 shrink-0 ${themeStyle(p.theme).bar}`} />
+                <span className={`w-1.5 shrink-0 bar ${themeStyle(p.theme).family}`} />
                 <span className="block min-w-0 flex-1 p-4">
                   <span className="block text-xs text-muted">{p.time_slot} · Post {p.post_number}{p.format && ` · ${p.format}`}</span>
                   <span className="mt-1 block font-medium">{p.opening_line || "No opening line yet"}</span>

@@ -28,11 +28,11 @@ function Day({ date, inMonth, isToday, isSelected, children, onClick }: {
   const { setNodeRef, isOver } = useDroppable({ id: date });
   return (
     <div ref={setNodeRef} onClick={onClick} data-date={date}
-      className={`group min-h-16 min-w-0 cursor-pointer rounded-xl border p-1 sm:min-h-32 sm:p-2
-        ${isOver ? "border-flame bg-gold/40" : isSelected ? "border-line bg-card max-sm:border-flame" : "border-line bg-card"} ${inMonth ? "" : "opacity-45"}`}>
+      className={`group min-h-[3.25rem] min-w-0 cursor-pointer rounded-xl border p-1 shadow-[0_1px_0_rgba(16,36,77,0.04)] transition-colors sm:min-h-32 sm:p-2
+        ${isOver ? "border-[var(--primary)] bg-gold/60" : isToday ? "border-flame bg-[var(--today)]" : isSelected ? "border-line bg-card max-sm:border-[var(--primary)] max-sm:ring-1 max-sm:ring-[var(--primary)]" : "border-line bg-card hover:border-muted"} ${inMonth ? "" : "opacity-50"}`}>
       <div className="mb-1 flex items-center justify-between">
         <button aria-label={`Open ${niceDate(date)}`}
-          className={`grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${isToday ? "bg-[var(--gold-bright)] text-[#10244d]" : ""}`}>
+          className={`grid h-6 w-6 place-items-center rounded-full text-xs font-semibold ${isToday ? "bg-[var(--gold-bright)] text-[#10244d]" : "text-muted"}`}>
           {Number(date.slice(8))}
         </button>
       </div>
@@ -70,7 +70,7 @@ export default function Calendar({ month, posts, reels, canEdit, onOpenPost, onO
   const chip = (p: Post) => (
     <button onClick={(e) => { e.stopPropagation(); onOpenPost(p); }}
       title={`Post ${p.post_number} · ${p.time_slot} · ${p.theme ?? "No theme"} · ${p.status}`}
-      className={`flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-xs ${themeStyle(p.theme).chip}`}>
+      className={`chip ${themeStyle(p.theme).family} flex w-full items-center gap-1.5 rounded-lg px-2 py-1 text-left text-xs font-medium`}>
       <StatusDot status={p.status} />
       <span className="truncate">{p.opening_line || `Post ${p.post_number}`}</span>
       {p.approval === "Approved" && <span className="ml-auto font-bold" aria-label="Approved">✓</span>}
@@ -78,14 +78,14 @@ export default function Calendar({ month, posts, reels, canEdit, onOpenPost, onO
   );
   const reelChip = (r: Reel) => (
     <button onClick={(e) => { e.stopPropagation(); onOpenReel(r); }} title={`Reel: ${r.title}`}
-      className="flex w-full items-center gap-1.5 rounded-lg border border-line bg-cream px-2 py-1 text-left text-xs">
-      <VideoIcon /><span className="truncate">{r.title}</span>
+      className="flex w-full items-center gap-1.5 rounded-lg border border-dashed border-muted bg-card px-2 py-1 text-left text-xs font-medium">
+      <span className="text-[var(--primary)] dark:text-[var(--flame)]"><VideoIcon /></span><span className="truncate">{r.title}</span>
     </button>
   );
 
   return (
     <DndContext id="calendar" sensors={sensors} onDragEnd={drop}>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted sm:gap-2">
+      <div className="grid grid-cols-7 gap-1 text-center text-[0.7rem] font-semibold uppercase tracking-wide text-muted sm:gap-2 sm:text-xs">
         {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => <div key={d}>{d}</div>)}
       </div>
       <div className="mt-2 grid grid-cols-7 gap-1 sm:gap-2">
@@ -101,20 +101,20 @@ export default function Calendar({ month, posts, reels, canEdit, onOpenPost, onO
                 {reelsOn(key).map((r) => <Draggable key={r.id} id={`reel:${r.id}`} disabled={!canEdit}>{reelChip(r)}</Draggable>)}
                 {canEdit && (
                   <button onClick={(e) => { e.stopPropagation(); onAdd(key); }}
-                    className="w-full rounded-lg text-xs text-muted opacity-0 hover:bg-gold/50 focus:opacity-100 group-hover:opacity-100">+ Add</button>
+                    className="w-full rounded-lg border border-dashed border-transparent py-0.5 text-xs text-muted opacity-0 hover:border-muted hover:bg-gold/50 focus:opacity-100 group-hover:opacity-100">+ Add</button>
                 )}
               </div>
               {/* Phones: coloured marks; the day's posts are listed under the calendar */}
               <div className="flex flex-wrap justify-center gap-0.5 sm:hidden">
-                {postsOn(key).map((p) => <span key={p.id} className={`h-2 w-2 rounded-full ${themeStyle(p.theme).bar}`} />)}
-                {reelsOn(key).map((r) => <VideoIcon key={r.id} className="h-2.5 w-2.5" />)}
+                {postsOn(key).map((p) => <span key={p.id} className={`bar ${themeStyle(p.theme).family} h-2.5 w-2.5 rounded-full ring-1 ring-black/10 dark:ring-white/20`} />)}
+                {reelsOn(key).map((r) => <span key={r.id} className="text-[var(--primary)] dark:text-[var(--flame)]"><VideoIcon className="h-3 w-3" /></span>)}
               </div>
             </Day>
           );
         })}
       </div>
 
-      <section id="day-list" className="mt-4 space-y-2 rounded-2xl border border-line bg-card p-3 sm:hidden">
+      <section id="day-list" className="mt-4 space-y-2 rounded-2xl border border-line bg-card p-3 shadow-sm sm:hidden">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">{niceDate(selected)}</h3>
           {canEdit && <button className="btn" onClick={() => onAdd(selected)}>+ Add</button>}

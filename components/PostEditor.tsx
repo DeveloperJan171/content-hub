@@ -52,7 +52,7 @@ export default function PostEditor({ post, canEdit, onClose, onChanged }: {
 
   return (
     <SidePanel title={`Post ${post.post_number}`} onClose={close} footer={<ApproveBar id={post.id} approval={post.approval} onChanged={onChanged} />}
-      status={<span aria-live="polite" className={`text-sm ${state === "error" ? "text-rose-600" : "text-muted"}`}>{indicator}</span>}>
+      status={<span aria-live="polite" className={`text-sm ${state === "error" ? "text-[var(--danger)]" : "text-muted"}`}>{indicator}</span>}>
       <div className="flex items-end gap-3">
         <div className="flex-1">{Select({ column: "status", label: "Status", options: STATUSES })}</div>
         <div className="pb-2.5"><ApprovalBadge approval={post.approval} /></div>
@@ -96,7 +96,7 @@ export default function PostEditor({ post, canEdit, onClose, onChanged }: {
 
       <Comments id={post.id} comments={post.comments} canEdit={canEdit} onChanged={onChanged} />
 
-      {canEdit && <button className="btn text-rose-600" onClick={remove}>Delete this post</button>}
+      {canEdit && <button className="btn text-[var(--danger)]" onClick={remove}>Delete this post</button>}
     </SidePanel>
   );
 }

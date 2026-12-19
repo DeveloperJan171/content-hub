@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
 import type { ImportedPost } from "@/lib/excel-import";
-import { SidePanel } from "./ui";
+import { FilePick, SidePanel } from "./ui";
 
 export default function ImportPanel({ posts, onClose, onDone }: { posts: Post[]; onClose: () => void; onDone: () => void }) {
   const [rows, setRows] = useState<ImportedPost[] | null>(null);
@@ -54,8 +54,8 @@ export default function ImportPanel({ posts, onClose, onDone }: { posts: Post[];
   return (
     <SidePanel title="Import from Excel" onClose={onClose}>
       <p className="text-sm">Choose an Excel file in the same layout as your plan (or one exported from here). Only posts whose number isn't in the Hub yet are added. Existing posts are never changed or replaced.</p>
-      <input type="file" accept=".xlsx" aria-label="Excel file" disabled={busy} onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} className="block w-full text-sm" />
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+      <FilePick accept=".xlsx" label="Excel file" disabled={busy} onFile={read} hint="An Excel (.xlsx) file, or drop it here" />
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
       {rows && !report && (
         <div className="space-y-3 rounded-xl border border-line p-3 text-sm">
           <p><b>{fresh.length}</b> new {fresh.length === 1 ? "post" : "posts"} will be added{skipped > 0 && <>, and <b>{skipped}</b> already in the Hub will be skipped</>}.</p>

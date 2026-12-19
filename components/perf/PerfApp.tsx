@@ -6,6 +6,8 @@ import type { Session } from "@supabase/supabase-js";
 import { CLIENT_EMAIL, adminDb, linkDb, setConnection, supabase } from "@/lib/supabase";
 import PasswordForm from "@/components/SignIn";
 import { Logo, SidePanel, ThemeToggle } from "@/components/ui";
+import AppHeader from "@/components/AppHeader";
+import BottomNav from "@/components/BottomNav";
 import { Period, periodFor, today } from "@/lib/perf";
 import { usePerfData } from "@/lib/perf-data";
 import Overview, { PeriodBar } from "./Overview";
@@ -108,30 +110,17 @@ function Dashboard({ editing }: { editing: boolean }) {
   const props = { data, canEdit, reload, period };
 
   return (
-    <div className="mx-auto max-w-7xl p-3 sm:p-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <Logo size={56} />
-        <div className="mr-auto"><h1 className="text-lg font-semibold leading-tight">Marketing Performance</h1>
-          <p className="text-xs text-muted">Keys On Fire Publishing</p></div>
-        <nav className="flex rounded-xl border border-line bg-card p-1" aria-label="Pages">
-          <Link href="/" className="rounded-lg px-3 py-1 text-sm font-medium text-muted">Content</Link>
-          <span aria-current="page" className="rounded-lg bg-[var(--primary)] px-3 py-1 text-sm font-medium text-white">Performance</span>
-        </nav>
-        <ThemeToggle />
-        <button role="switch" aria-checked={editing} className="btn flex items-center gap-2"
-          onClick={() => (editing ? adminDb!.auth.signOut({ scope: "local" }) : setAskPassword(true))}>
-          Editing
-          <span className={`flex h-5 w-9 rounded-full p-0.5 ${editing ? "justify-end bg-flame" : "justify-start bg-line"}`}><span className="h-4 w-4 rounded-full bg-white shadow" /></span>
-        </button>
-      </header>
+    <div className="mx-auto max-w-7xl p-3 pb-28 sm:p-6 sm:pb-6">
+      <AppHeader page="performance" title="Marketing Performance" short="Performance" editing={editing}
+        onEditing={() => (editing ? adminDb!.auth.signOut({ scope: "local" }) : setAskPassword(true))} />
 
-      {error === "failed" && <p role="alert" className="mt-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-900">Some numbers couldn't be refreshed. Check your connection.</p>}
+      {error === "failed" && <p role="alert" className="mt-4 rounded-xl pill-bad p-3 text-sm">Some numbers couldn't be refreshed. Check your connection.</p>}
       {!canEdit && <p className="mt-4 text-xs text-muted">You're viewing these numbers. Only the person who manages the Content Hub can add or change them.</p>}
 
-      <div role="tablist" aria-label="Sections" className="mt-4 flex gap-1 overflow-x-auto border-b border-line">
+      <div role="tablist" aria-label="Sections" className="no-bar mt-4 flex gap-1 overflow-x-auto border-b border-line [mask-image:linear-gradient(to_right,#000_90%,transparent)] sm:[mask-image:none]">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => pick(t.id)}
-            className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${tab === t.id ? "border-[var(--primary)] text-[var(--primary)]" : "border-transparent text-muted"}`}>{t.label}</button>
+            className={`whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-semibold ${tab === t.id ? "border-[var(--primary)] text-[var(--primary)] dark:border-[var(--flame)] dark:text-[var(--flame)]" : "border-transparent text-muted hover:text-ink"}`}>{t.label}</button>
         ))}
       </div>
 
@@ -147,6 +136,7 @@ function Dashboard({ editing }: { editing: boolean }) {
       </main>
 
       {askPassword && <SidePanel title="Editing" onClose={() => setAskPassword(false)}><PasswordForm /></SidePanel>}
+      <BottomNav page="performance" />
     </div>
   );
 }

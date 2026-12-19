@@ -1,10 +1,9 @@
 // The main screen: loads the data and switches between Calendar and List.
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { CLIENT_EMAIL, adminDb, linkDb, supabase, setConnection } from "@/lib/supabase";
-import { Post, Reel, THEMES, THEME_STYLE, STATUSES, toKey } from "@/lib/types";
+import { Post, Reel, STATUSES, toKey } from "@/lib/types";
 import Calendar from "@/components/Calendar";
 import ListView from "@/components/ListView";
 import PasswordForm from "@/components/SignIn";
@@ -15,7 +14,9 @@ import Board, { StatusStrip } from "@/components/Board";
 import ActivityFeed from "@/components/ActivityFeed";
 import DataMenu from "@/components/DataMenu";
 import ImportPanel from "@/components/ImportPanel";
-import { Logo, SidePanel, StatusDot, ThemeToggle } from "@/components/ui";
+import { Legend, Logo, SidePanel, ThemeToggle } from "@/components/ui";
+import AppHeader from "@/components/AppHeader";
+import BottomNav from "@/components/BottomNav";
 
 const Message = ({ children }: { children: React.ReactNode }) => (
   <main className="grid min-h-screen place-items-center p-6 text-center">
@@ -85,6 +86,20 @@ function Hub({ editing }: { editing: boolean }) {
   const [live, setLive] = useState(false);
   const [showActivity, setShowActivity] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const [boardStatus, setBoardStatus] = useState<string>(STATUSES[0]);
+
+  // The chosen view stays in the address (?view=board), so the phone bar and a refresh both land in the right place.
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("view");
+    if (v === "calendar" || v === "board" || v === "list") setView(v);
+  }, []);
+  const pickView = (v: "calendar" | "board" | "list") => {
+    setView(v);
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", v);
+    window.history.replaceState(null, "", url);
+  };
 
   const latestLoad = useRef(0);
 
@@ -164,35 +179,27 @@ function Hub({ editing }: { editing: boolean }) {
   const today = toKey(new Date());
 
   return (
-    <div className="mx-auto max-w-7xl p-3 sm:p-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <Logo size={56} />
-        <div className="mr-auto"><h1 className="text-lg font-semibold leading-tight">Content Hub</h1>
-          <p className="text-xs text-muted">Keys On Fire Publishing
-            {live && <span className="ml-2 text-emerald-600" title="Changes appear automatically">● Live</span>}</p></div>
-        <nav className="flex rounded-xl border border-line bg-card p-1">
+    <div className="mx-auto max-w-7xl p-3 pb-28 sm:p-6 sm:pb-6">
+      <AppHeader page="content" title="Content Hub" live={live} editing={editing} onEditing={() => (editing ? stopEditing() : setAskPassword(true))} />
+
+      {/* Tools row. On phones these move to the bottom bar (views) and the + Add button. */}
+      <div className="mt-4 hidden flex-wrap items-center gap-2 sm:flex">
+        <nav className="flex rounded-xl border border-line bg-card p-1" aria-label="Views">
           {(["calendar", "board", "list"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
-              className={`rounded-lg px-3 py-1 text-sm font-medium capitalize ${view === v ? "bg-[var(--primary)] text-white" : "text-muted"}`}>{v}</button>
+            <button key={v} onClick={() => pickView(v)} aria-pressed={view === v}
+              className={`rounded-lg px-4 py-1.5 text-sm font-medium capitalize ${view === v ? "bg-[var(--primary)] text-white" : "text-muted hover:text-ink"}`}>{v}</button>
           ))}
         </nav>
+        <span className="mr-auto" />
         {canEdit && <button className="btn" onClick={() => setShowActivity(true)}>Activity</button>}
         <DataMenu posts={posts} reels={reels} canEdit={canEdit} onImport={() => setImporting(true)} />
-        <Link href="/performance" className="btn">Performance</Link>
         {canEdit && <button className="btn btn-primary" onClick={() => setAdding(today)}>+ Add</button>}
-        <ThemeToggle />
-        <button role="switch" aria-checked={editing} className="btn flex items-center gap-2"
-          onClick={() => (editing ? stopEditing() : setAskPassword(true))}>
-          Editing
-          <span className={`flex h-5 w-9 rounded-full p-0.5 ${editing ? "justify-end bg-flame" : "justify-start bg-line"}`}>
-            <span className="h-4 w-4 rounded-full bg-white shadow" /></span>
-        </button>
-      </header>
+      </div>
 
-      {error && <p role="alert" className="mt-4 rounded-xl bg-rose-100 p-3 text-sm text-rose-900">{error}</p>}
+      {error && <p role="alert" className="mt-4 rounded-xl pill-bad p-3 text-sm">{error}</p>}
 
       <main className="mt-6">
-        <StatusStrip posts={posts} reels={reels} />
+        <StatusStrip posts={posts} reels={reels} {...(view === "board" ? { active: boardStatus, onPick: setBoardStatus } : {})} />
         {view === "calendar" ? (
           <>
             <div className="mb-3 flex items-center gap-2">
@@ -203,14 +210,10 @@ function Hub({ editing }: { editing: boolean }) {
             </div>
             <Calendar month={month} posts={posts} reels={reels} canEdit={canEdit} onMove={move} onAdd={setAdding}
               onOpenPost={(p) => setOpenPost(p.id)} onOpenReel={(r) => setOpenReel(r.id)} />
-            <footer className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
-              {THEMES.map((t) => <span key={t} className="flex items-center gap-1.5"><span className={`h-3 w-3 rounded ${THEME_STYLE[t].bar}`} />{t}</span>)}
-              {STATUSES.map((s) => <span key={s} className="flex items-center gap-1.5"><StatusDot status={s} />{s}</span>)}
-              <span>✓ Approved</span>
-            </footer>
+            <Legend />
           </>
         ) : view === "board" ? (
-          <Board posts={posts} reels={reels} canEdit={canEdit} onStatus={setStatus}
+          <Board posts={posts} reels={reels} canEdit={canEdit} active={boardStatus} onStatus={setStatus}
             onOpenPost={(p) => setOpenPost(p.id)} onOpenReel={(r) => setOpenReel(r.id)} />
         ) : (
           <ListView posts={posts} reels={reels} onOpenPost={(p) => setOpenPost(p.id)} onOpenReel={(r) => setOpenReel(r.id)} />
@@ -222,6 +225,14 @@ function Hub({ editing }: { editing: boolean }) {
       {showActivity && canEdit && <ActivityFeed onClose={() => setShowActivity(false)} onOpenPost={setOpenPost} onOpenReel={setOpenReel} />}
       {importing && <ImportPanel posts={posts} onClose={() => setImporting(false)} onDone={load} />}
       {askPassword && <SidePanel title="Editing" onClose={() => setAskPassword(false)}><PasswordForm /></SidePanel>}
+      {canEdit && <button className="btn btn-primary fixed bottom-20 right-4 z-20 !rounded-full !px-5 !py-3 shadow-lg sm:hidden" style={{ marginBottom: "env(safe-area-inset-bottom)" }} onClick={() => setAdding(today)}>+ Add</button>}
+      <BottomNav page="content" view={view} onView={pickView} onMore={() => setShowMore(true)} />
+      {showMore && (
+        <SidePanel title="More" onClose={() => setShowMore(false)}>
+          {canEdit && <button className="btn block w-full !py-3 text-left" onClick={() => { setShowMore(false); setShowActivity(true); }}>Activity (latest changes)</button>}
+          <DataMenu list posts={posts} reels={reels} canEdit={canEdit} onImport={() => setImporting(true)} onDone={() => setShowMore(false)} />
+        </SidePanel>
+      )}
       {adding && <AddPanel date={adding} onClose={() => setAdding(null)} onSaved={load} />}
     </div>
   );

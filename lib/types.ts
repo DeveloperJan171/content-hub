@@ -11,20 +11,24 @@ export const PATHWAYS = [
   "Complete Academy", "Barbara to confirm"] as const;
 export const APPROVALS = ["Pending", "Approved", "Changes requested"] as const;
 
-// Theme colour = chip colour.
-export const THEME_STYLE: Record<string, { chip: string; bar: string }> = {
-  "Recognition": { chip: "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-100", bar: "bg-blue-500" },
-  "Faith": { chip: "bg-purple-100 text-purple-900 dark:bg-purple-950 dark:text-purple-100", bar: "bg-purple-500" },
-  "Publishing Practices": { chip: "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-100", bar: "bg-green-500" },
-  "Brand New Day": { chip: "bg-orange-100 text-orange-900 dark:bg-orange-950 dark:text-orange-100", bar: "bg-orange-500" },
-  "Year-End Bridge": { chip: "bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-100", bar: "bg-teal-500" },
+// Theme colour = chip colour. The classes (tc-*, chip, tag, bar) live in globals.css and have light and dark versions.
+export const THEME_STYLE: Record<string, { family: string }> = {
+  "Recognition": { family: "tc-blue" },
+  "Faith": { family: "tc-violet" },
+  "Publishing Practices": { family: "tc-green" },
+  "Brand New Day": { family: "tc-orange" },
+  "Year-End Bridge": { family: "tc-pink" },
 };
-export const NO_THEME = { chip: "bg-stone-100 text-stone-800 dark:bg-stone-800 dark:text-stone-100", bar: "bg-stone-400" };
+export const NO_THEME = { family: "tc-gray" };
 export const themeStyle = (t: string | null) => (t && THEME_STYLE[t]) || NO_THEME;
 
 export const STATUS_DOT: Record<string, string> = {
-  "Not Started": "bg-stone-400", "Work in Progress": "bg-amber-400",
-  "Scheduled": "bg-sky-500", "Posted": "bg-emerald-600",
+  "Not Started": "st-not-started", "Work in Progress": "st-progress",
+  "Scheduled": "st-scheduled", "Posted": "st-posted",
+};
+export const STATUS_LINE: Record<string, string> = {
+  "Not Started": "st-line-not-started", "Work in Progress": "st-line-progress",
+  "Scheduled": "st-line-scheduled", "Posted": "st-line-posted",
 };
 
 export type Post = {

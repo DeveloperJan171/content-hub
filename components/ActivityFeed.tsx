@@ -28,7 +28,7 @@ export default function ActivityFeed({ onClose, onOpenPost, onOpenReel }: {
 
   return (
     <SidePanel title="Activity" onClose={onClose}>
-      {error && <p role="alert" className="text-sm text-rose-600">The activity couldn't be loaded. Check your connection and try again.</p>}
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">The activity couldn't be loaded. Check your connection and try again.</p>}
       {!error && !items && <p className="text-sm text-muted">Loading…</p>}
       {items && !items.length && <p className="text-sm text-muted">Nothing has happened yet.</p>}
       <ul className="divide-y divide-line">

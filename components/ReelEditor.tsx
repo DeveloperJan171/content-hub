@@ -61,7 +61,7 @@ export default function ReelEditor({ reel, canEdit, onClose, onChanged }: {
 
   return (
     <SidePanel title="Reel" onClose={close} footer={<ApproveBar kind="reel" id={reel.id} approval={reel.approval} onChanged={onChanged} />}
-      status={<span aria-live="polite" className={`text-sm ${state === "error" ? "text-rose-600" : "text-muted"}`}>{indicator}</span>}>
+      status={<span aria-live="polite" className={`text-sm ${state === "error" ? "text-[var(--danger)]" : "text-muted"}`}>{indicator}</span>}>
       <div className="flex items-end gap-3">
         <label className="block flex-1 text-xs font-medium text-muted">Status
           <select className="field mt-1 text-ink" value={status} disabled={!canEdit}
@@ -137,15 +137,15 @@ export default function ReelEditor({ reel, canEdit, onClose, onChanged }: {
                     return update("length_seconds", s);
                   }} />
               : <span className="mt-1 block text-base text-ink">{toClock(reel.length_seconds) || "Not set"}</span>}
-            {lengthNote && <span className="mt-1 block text-rose-600">{lengthNote}</span>}
+            {lengthNote && <span className="mt-1 block text-[var(--danger)]">{lengthNote}</span>}
           </label>
         </div>
       </section>
 
       <Comments kind="reel" id={reel.id} comments={reel.reel_comments} canEdit={canEdit} onChanged={onChanged} />
 
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-      {canEdit && <button className="btn text-rose-600" onClick={remove}>Delete this reel</button>}
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
+      {canEdit && <button className="btn text-[var(--danger)]" onClick={remove}>Delete this reel</button>}
     </SidePanel>
   );
 }

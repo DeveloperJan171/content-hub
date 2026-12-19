@@ -76,7 +76,7 @@ export default function GroupsSection({ data, canEdit, reload }: SectionProps) {
 
   return (
     <div className="space-y-4">
-      {excluded > 0 && <p role="status" className="rounded-xl bg-rose-100 p-3 text-sm text-rose-900 dark:bg-rose-400/20 dark:text-rose-100">{excluded} {excluded === 1 ? "group is" : "groups are"} marked <b>Excluded / Do not post</b>. Don't share anything there.</p>}
+      {excluded > 0 && <p role="status" className="rounded-xl pill-bad p-3 text-sm">{excluded} {excluded === 1 ? "group is" : "groups are"} marked <b>Excluded / Do not post</b>. Don't share anything there.</p>}
       <div className="flex flex-wrap items-center gap-2">
         <input className="field !w-48" placeholder="Search groups" aria-label="Search groups" value={q} onChange={(e) => setQ(e.target.value)} />
         <select className="field !w-auto" aria-label="Platform" value={platform} onChange={(e) => setPlatform(e.target.value)}><option value="">All platforms</option>{GROUP_PLATFORMS.map((p) => <option key={p}>{p}</option>)}</select>
@@ -87,7 +87,7 @@ export default function GroupsSection({ data, canEdit, reload }: SectionProps) {
       </div>
 
       <Card>
-        <RecordTable rows={rows} cols={cols} rowClass={(g) => (g.membership_status === "excluded" ? "bg-rose-50 dark:bg-rose-400/10" : "")}
+        <RecordTable rows={rows} cols={cols} rowClass={(g) => (g.membership_status === "excluded" ? "bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]" : "")}
           onOpen={(g) => { setError(""); setOpen({ id: g.id, form: fromRow(g) }); }}
           empty={<Empty>{data.groups.length ? "No groups match these filters." : "No groups tracked yet."}</Empty>} />
       </Card>
@@ -100,7 +100,7 @@ export default function GroupsSection({ data, canEdit, reload }: SectionProps) {
             <Pick label="Platform" value={f.platform} onChange={set("platform")} options={GROUP_PLATFORMS.map((p) => ({ value: p, label: p }))} />
             <Pick label="Membership" value={f.membership_status} onChange={set("membership_status")} options={MEMBERSHIP.map((s) => ({ value: s, label: label(s) }))} />
           </Grid2>
-          {f.membership_status === "excluded" && <p className="rounded-xl bg-rose-100 p-3 text-sm text-rose-900 dark:bg-rose-400/20 dark:text-rose-100">Do not post in this group.</p>}
+          {f.membership_status === "excluded" && <p className="rounded-xl pill-bad p-3 text-sm">Do not post in this group.</p>}
           <TextBox label="Group link" type="url" value={f.url} onChange={set("url")} placeholder="https://" />
           <TextBox label="Audience" value={f.audience} onChange={set("audience")} />
           <Grid2>

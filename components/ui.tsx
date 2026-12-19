@@ -1,7 +1,7 @@
 // Small building blocks used on several screens.
 "use client";
 import { useEffect, useState } from "react";
-import { STATUS_DOT, themeStyle } from "@/lib/types";
+import { STATUSES, STATUS_DOT, THEMES, themeStyle } from "@/lib/types";
 
 /** The Keys On Fire Publishing logo. */
 export const Logo = ({ size = 40 }: { size?: number }) => (
@@ -57,19 +57,58 @@ export const VideoIcon = ({ className = "h-3.5 w-3.5" }) => (
 );
 
 export const StatusDot = ({ status }: { status: string }) => (
-  <span title={status} className={`inline-block h-2 w-2 shrink-0 rounded-full ${STATUS_DOT[status]}`} />
+  <span title={status} className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/25 ${STATUS_DOT[status]}`} />
 );
 
 export const ThemeTag = ({ theme }: { theme: string | null }) =>
-  theme ? <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${themeStyle(theme).chip}`}>{theme}</span> : null;
+  theme ? <span className={`tag ${themeStyle(theme).family} rounded-full px-2.5 py-0.5 text-xs font-medium`}>{theme}</span> : null;
 
 export const ApprovalBadge = ({ approval }: { approval: string }) => {
-  const style = approval === "Approved" ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-    : approval === "Changes requested" ? "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200"
-    : "border border-line text-muted";
+  const style = approval === "Approved" ? "pill-ok" : approval === "Changes requested" ? "pill-bad" : "pill-wait";
   const label = approval === "Approved" ? "✓ Approved" : approval === "Pending" ? "Awaiting approval" : approval;
   return <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${style}`}>{label}</span>;
 };
+
+/** The colour key. It uses the real chip styles so it always matches the calendar, in light and dark. */
+export function Legend() {
+  return (
+    <section aria-label="Colour key" className="mt-4 rounded-2xl border border-line bg-card p-3 text-xs sm:p-4">
+      <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:gap-x-6">
+        <p className="font-semibold text-muted">Theme</p>
+        <ul className="flex flex-wrap gap-1.5">
+          {THEMES.map((t) => <li key={t} className={`chip ${themeStyle(t).family} rounded-lg px-2 py-1 font-medium`}>{t}</li>)}
+        </ul>
+        <p className="font-semibold text-muted">Status</p>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
+          {STATUSES.map((s) => <li key={s} className="flex items-center gap-1.5 font-medium"><StatusDot status={s} />{s}</li>)}
+          <li className="flex items-center gap-1.5 font-medium"><span className="pill-ok rounded-full px-1.5 font-bold">✓</span>Approved by Barbara</li>
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** A file chooser that looks and feels like a button, with a drop area. */
+export function FilePick({ accept, label, disabled, onFile, hint }: {
+  accept: string; label: string; disabled?: boolean; onFile: (f: File) => void; hint?: string;
+}) {
+  const [name, setName] = useState("");
+  const [over, setOver] = useState(false);
+  const take = (f?: File | null) => { if (f) { setName(f.name); onFile(f); } };
+  return (
+    <div className="dropzone p-4 text-center" data-over={over}
+      onDragOver={(e) => { e.preventDefault(); if (!disabled) setOver(true); }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); if (!disabled) take(e.dataTransfer.files?.[0]); }}>
+      <label className={`btn btn-primary inline-flex cursor-pointer items-center gap-2 focus-within:outline-2 ${disabled ? "pointer-events-none opacity-50" : ""}`}>
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg>
+        {name ? "Choose a different file" : "Choose file"}
+        <input type="file" accept={accept} aria-label={label} disabled={disabled} className="sr-only"
+          onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+      <p className="mt-2 text-sm text-muted">{name ? <b className="break-all text-ink">{name}</b> : hint ?? "or drop a file here"}</p>
+    </div>
+  );
+}
 
 /** A panel that slides in from the right (full screen on phones). */
 export function SidePanel({ title, onClose, children, status, footer }: {
